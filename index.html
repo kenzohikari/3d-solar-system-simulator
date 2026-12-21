@@ -18436,7 +18436,7 @@ transformed = vec3(
       lineupDrag.velX = 0;
 
       const aspectComp = camera.aspect < 1.0 ? Math.min(1.65, 1.0 / Math.max(camera.aspect, 0.55)) : 1.0;
-      const dist = Math.max(entry.envX * 2.65, entry.targetR * 3.55, 0.44) * aspectComp;
+      const labelSafeRatio = window.innerWidth >= 640 ? Math.min(4.8, Math.max(3.55, 2.356 / Math.max(0.28, 1 - 362 / Math.max(620, window.innerHeight)))) : 3.55; const dist = Math.max(entry.envX * 2.65, entry.targetR * 3.55, entry.envY <= entry.targetR * 1.01 ? entry.targetR * labelSafeRatio : 0, 0.44) * aspectComp; // Framing fokus objek non-cincin disesuaikan tinggi viewport agar label tidak nempel limb
       const curDist = Math.max(0.2, camera.position.distanceTo(controls.target));
       const scaleJump = Math.max(curDist / dist, dist / curDist);
       const arcExtra = computeLineupArcClearance(controls.target.x, curDist, entry.x, dist);
@@ -25957,7 +25957,7 @@ transformed = vec3(
       if (!hideLabelsForTransition && state.layers.labels && state.lineupMode) {
         const halfW = canvasRect.width * 0.5;
         const halfH = canvasRect.height * 0.5;
-        const fastLineupFlight = cameraTransition.active;
+        const fastLineupFlight = cameraTransition.active; const selectedLabelSafeBottomY = canvasRect.top + canvasRect.height - (canvasRect.width >= 640 ? 164 : 196); // Safe area label terpilih di atas dock lineup
         // Zero-allocation screen-space label culling + single-pass projection cache (1x getWorldPos per entry)
         const occupiedXs = lineupState._occupiedXs;
         const shownSet = lineupState._shownSet;
@@ -25973,7 +25973,7 @@ transformed = vec3(
           projVec.project(camera);
           if (projVec.z > 1.0) return;
           const sx = canvasRect.left + projVec.x * halfW + halfW;
-          const sy = canvasRect.top - projVec.y * halfH + halfH;
+          let sy = canvasRect.top - projVec.y * halfH + halfH; if (forceShow && sy > selectedLabelSafeBottomY) sy = selectedLabelSafeBottomY; // Tetap di bawah objek, tapi jangan tertutup dock saat navigasi
           if (sx < canvasRect.left - 30 || sx > canvasRect.left + canvasRect.width + 30 || sy < canvasRect.top - 24 || sy > canvasRect.top + canvasRect.height + 24) return;
           if (!forceShow) {
             for (let oi = 0; oi < occupiedXs.length; oi++) {
