@@ -23873,7 +23873,8 @@ transformed = vec3(
 
       for (let i = 0; i < _activeLabelOccluderCount; i++) {
         const o = _labelOccluders[i];
-        if (skipId && o.id === skipId) continue;
+        const isSelf = !!skipId && o.id === skipId;
+        if (isSelf && o.id !== state.selectedId) continue;
         const lx = o.x - cx;
         const ly = o.y - cy;
         const lz = o.z - cz;
@@ -23881,6 +23882,12 @@ transformed = vec3(
         if (tCa <= 0) continue;
         const l2 = lx * lx + ly * ly + lz * lz;
         const h2 = l2 - tCa * tCa;
+        if (isSelf) {
+          // Label objek terpilih: pudar kalau anchor jatuh di piringan badannya sendiri (inspeksi dari atas/bawah)
+          const selfVis = THREE.MathUtils.smoothstep(Math.sqrt(Math.max(0, h2)) / o.r, 0.9, 1.1);
+          if (selfVis < minVis) minVis = selfVis;
+          continue;
+        }
         if (h2 >= o.r2) continue;
         const tEnter = tCa - Math.sqrt(Math.max(0, o.r2 - h2));
         if (d <= tEnter + o.r * 0.02) continue;
@@ -26148,7 +26155,22 @@ transformed = vec3(
           const scaleFactor = reg.data.isSun
             ? (sunTiltGroup ? sunTiltGroup.scale.x : 1.0)
             : (lineupExit.active && reg.visualScaleGroup ? reg.visualScaleGroup.scale.x : state.bodyScale);
-          const yClearMult = reg.data.spacecraftType === 'jwst' ? 1.82 : 1.25;
+          let yClearMult = reg.data.spacecraftType === 'jwst' ? 1.82 : 1.25;
+          const triAx = reg.data.triaxialScale;
+          if (Array.isArray(triAx) && reg.mesh) {
+            // Objek triaksial (terutama 'Oumuamua yang tumbling): clearance label mengikuti
+            // bentang vertikal aktual dari orientasi mesh, bukan radius bola dasar saja.
+            // Geometri irregular punya envelope dasar x1,16 / y0,86 sebelum triaxialScale.
+            const me = reg.mesh.matrixWorld.elements;
+            const invLenX = 1.0 / Math.max(1e-9, Math.hypot(me[0], me[1], me[2]));
+            const invLenY = 1.0 / Math.max(1e-9, Math.hypot(me[4], me[5], me[6]));
+            const invLenZ = 1.0 / Math.max(1e-9, Math.hypot(me[8], me[9], me[10]));
+            const vertX = me[1] * invLenX * triAx[0] * (reg.data.irregular ? 1.16 : 1.0);
+            const vertY = me[5] * invLenY * triAx[1] * (reg.data.irregular ? 0.86 : 1.0);
+            const vertZ = me[9] * invLenZ * triAx[2];
+            const vertMult = Math.sqrt(vertX * vertX + vertY * vertY + vertZ * vertZ);
+            if (vertMult * 1.08 > yClearMult) yClearMult = vertMult * 1.08;
+          }
           projVec.y += reg.data.radius ? reg.data.radius * scaleFactor * yClearMult : 1.5;
 
           const distToObj = camera.position.distanceTo(projVec);
