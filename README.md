@@ -19,7 +19,7 @@
 
 An interactive WebGL (**Three.js**) astronomy simulation that visualizes Keplerian orbital mechanics from the Solar System scale up to the Milky Way Galaxy in real time, with full bilingual support (**English / Indonesian**). Features procedural surface textures and atmospheric shaders, a hybrid vector Earth with cyclone clouds and auroras, 8 major planets, 16 dwarf planets, 36 natural satellites, 4 double-tailed comets, the interstellar object **1I/ʻOumuamua**, **11 iconic spacecraft**, thousands of Asteroid Belt and TNO bodies with collision-free clearance zones (including NEAs **99942 Apophis** & **101955 Bennu**, plus Centaurs **2060 Chiron** & double-ringed **10199 Chariklo**), an **interactive Size Lineup comparison mode**, and a 3D Milky Way Galaxy map.
 
-🔗 [**Live Demo**](https://kenzohikari.github.io/3d-solar-system-simulator/)
+🔗 [**Live Demo**](https://3d-solar-system-simulator.vercel.app/)
 
 > [!TIP]
 > Select any planet or spacecraft and press **`6`** (or click **Atmosphere**) to view the horizon curvature and atmospheric glow from low orbit, press **`U`** to open the **Size Lineup** comparison mode, double-click/double-tap on any body or deep space for smart zoom, or press **`H`** to enter HUD-free **Cinematic Mode**.
