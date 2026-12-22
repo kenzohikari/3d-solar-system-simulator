@@ -19,7 +19,7 @@
 
 Simulasi astronomi interaktif berbasis WebGL (**Three.js**) yang memvisualisasikan mekanika orbit Keplerian dari skala Tata Surya hingga struktur Galaksi Bima Sakti secara *real-time* dalam dua bahasa (**Indonesia / English**). Dilengkapi tekstur permukaan dan *shader* atmosfer prosedural, Bumi hybrid vektor dengan awan siklon & aurora, 8 planet utama, 16 planet katai, 36 satelit alami, 4 komet berekor ganda, objek antarbintang **1I/ʻOumuamua**, **11 wahana antariksa ikonik**, ribuan objek sabuk asteroid & TNO dengan zona bebas tabrakan (termasuk NEA **99942 Apophis** & **101955 Bennu**, serta Centaur **2060 Chiron** & **10199 Chariklo** bercincin ganda), **mode Perbandingan Ukuran (*Size Lineup*) interaktif**, serta peta 3D Galaksi Bima Sakti.
 
-🔗 [**Live Demo**](https://kenzohikari.github.io/3d-solar-system-simulator/)
+🔗 [**Live Demo**](https://3d-solar-system-simulator.vercel.app/)
 
 > [!TIP]
 > Pilih planet atau wahana mana saja lalu tekan **`6`** (atau klik **Atmosfer**) untuk mengintip lengkung cakrawala & atmosfer dari orbit rendah, tekan **`U`** untuk membuka **Mode Perbandingan Ukuran (*Size Lineup*)**, klik ganda (*double click/tap*) pada objek atau ruang angkasa untuk *zoom* cerdas, atau tekan **`H`** untuk masuk ke **Mode Sinematik** tanpa HUD.
