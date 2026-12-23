@@ -13490,6 +13490,26 @@
 
     const planetEntities = [];
     const moonEntities = [];
+    // Kunci pasang surut 3D untuk satelit berinklinasi curam (Ilmarë 77,4°):
+    // yaw atan2(-x,-z) saja membuat spin ngebut saat satelit di atas/bawah induk
+    // karena proyeksi x-z-nya menyusut. Basis penuh menjaga muka yang sama
+    // menghadap induk (+Z lokal) dengan sumbu putar sejajar normal orbit (+Y lokal).
+    const _tidalLockX = new THREE.Vector3();
+    const _tidalLockY = new THREE.Vector3();
+    const _tidalLockZ = new THREE.Vector3();
+    const _tidalLockMatrix = new THREE.Matrix4();
+    function orientTidallyLockedMoon(m) {
+      if (!m.tidalLock3D) {
+        m.mesh.rotation.set(0, Math.atan2(-m.pivot.position.x, -m.pivot.position.z), 0);
+        return;
+      }
+      _tidalLockZ.copy(m.pivot.position).multiplyScalar(-1).normalize();
+      _tidalLockY.copy(m.orbitNormal);
+      _tidalLockX.crossVectors(_tidalLockY, _tidalLockZ).normalize();
+      _tidalLockY.crossVectors(_tidalLockZ, _tidalLockX).normalize();
+      _tidalLockMatrix.makeBasis(_tidalLockX, _tidalLockY, _tidalLockZ);
+      m.mesh.quaternion.setFromRotationMatrix(_tidalLockMatrix);
+    }
     const hostEclipseTrackers = []; // Bayangan satelit jatuh ke permukaan planet/planet katai induk
     const moonEclipseTrackers = []; // Bayangan planet/planet katai induk jatuh ke permukaan satelit
     let mercuryEntity = null;
@@ -15263,6 +15283,7 @@
               ((mData.stats.rotation && mData.stats.rotation.includes('Terkunci')) ||
                (mData.stats.orbit && mData.stats.orbit.includes('Terkunci')))
             );
+            const mIncRad = THREE.MathUtils.degToRad(mData.inclination || 0);
             const moonEntityObj = {
               data: mData,
               parentId: data.id,
@@ -15271,6 +15292,8 @@
               omega: mOmega,
               phase: mIdx * 1.45 + 0.3,
               tidallyLocked: isTidallyLocked,
+              tidalLock3D: isTidallyLocked && Math.abs(Math.cos(mIncRad)) < 0.5,
+              orbitNormal: new THREE.Vector3(0, Math.cos(mIncRad), Math.sin(mIncRad)),
               tumblePhase: mIdx * 1.7 + 0.6,
             };
             moonEntities.push(moonEntityObj);
@@ -25703,7 +25726,7 @@ transformed = vec3(
           computeOrbitalPosition(d.orbitRadius, d.eccentricity || 0, d.inclination || 0, m.omega, M, m.pivot.position);
           if (m.tidallyLocked) {
             // Kunci belahan muka satelit agar selalu menghadap langsung ke planet/planet katai induk di pusat lokal (0,0,0)
-            m.mesh.rotation.y = Math.atan2(-m.pivot.position.x, -m.pivot.position.z);
+            orientTidallyLockedMoon(m);
           } else {
             const mRotDelta = (state.isLiveRate && state.isPlaying)
               ? (Math.PI * 2 / ((REAL_ROTATION_HOURS[d.id] || 24.0) * 3600)) * dt
@@ -28012,7 +28035,7 @@ transformed = vec3(
           const M = m.phase + state.simTime * d.orbitSpeed;
           computeOrbitalPosition(d.orbitRadius, d.eccentricity || 0, d.inclination || 0, m.omega, M, m.pivot.position);
           if (m.tidallyLocked) {
-            m.mesh.rotation.y = Math.atan2(-m.pivot.position.x, -m.pivot.position.z);
+            orientTidallyLockedMoon(m);
           }
         }
         if (plutoEntity && plutoEntity.binaryOffsetGroup && charonEntity) {
