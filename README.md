@@ -9,15 +9,17 @@
 ![Video Recorder](https://img.shields.io/badge/Recorder-WebCodecs%20MP4-f43f5e?style=flat-square)
 
 ![Heliocentric Mode (0°)](assets/helio.png)
-*Heliocentric Mode (`0°`) — Classic Solar System on a flat ecliptic plane*
+*Heliocentric Mode (`0°`): classic Solar System on a flat ecliptic plane*
 
 ![Galactic Helical Mode (60.2°)](assets/helical.png)
-*Galactic Helical Mode (`60.2°`) — 3D helical trajectories through interstellar space*
+*Galactic Helical Mode (`60.2°`): 3D helical trajectories through interstellar space*
 
 ![Milky Way Galaxy Map (SBbc)](assets/milkyway.png)
-*Milky Way Galaxy Map (`SBbc`) — Up to 75,000 stars & 7 satellite dwarf galaxies*
+*Milky Way Galaxy Map (`SBbc`): up to 75,000 stars & 7 satellite dwarf galaxies*
 
-An interactive WebGL (**Three.js**) astronomy simulation that visualizes Keplerian orbital mechanics from the Solar System scale up to the Milky Way Galaxy in real time, with full bilingual support (**English / Indonesian**). Features procedural surface textures and atmospheric shaders, a hybrid vector Earth with cyclone clouds and auroras, 8 major planets, 16 dwarf planets, 36 natural satellites, 4 double-tailed comets, the interstellar object **1I/ʻOumuamua**, **11 iconic spacecraft**, thousands of Asteroid Belt and TNO bodies with collision-free clearance zones (including NEAs **99942 Apophis** & **101955 Bennu**, plus Centaurs **2060 Chiron** & double-ringed **10199 Chariklo**), an **interactive Size Lineup comparison mode**, and a 3D Milky Way Galaxy map.
+An interactive **Three.js** (WebGL) simulation of Keplerian orbital mechanics, from the Solar System up to the Milky Way, in **English** or **Indonesian**.
+
+It includes 8 planets, 16 dwarf planets, 39 natural satellites, 4 double-tailed comets, **11 spacecraft**, the interstellar object **1I/ʻOumuamua**, and thousands of asteroid and trans-Neptunian bodies, among them **99942 Apophis**, **101955 Bennu**, **2060 Chiron**, and the double-ringed **10199 Chariklo**. Surfaces and atmospheres are generated with shaders, and Earth has vector coastlines, cyclone clouds, and auroras. You can also compare sizes side by side in **Size Lineup** mode or explore a 3D map of the galaxy.
 
 🔗 [**Live Demo**](https://3d-solar-system-simulator.vercel.app/)
 
@@ -38,22 +40,73 @@ An interactive WebGL (**Three.js**) astronomy simulation that visualizes Kepleri
 
 ## ✨ Key Features
 
-* **📏 Interactive Size Lineup Mode (`U`):** Aligns bodies side-by-side at true relative diameters with automatic Earth-ratio badges: choose **With Sun (`25` objects, default: Sun at `109×` Earth + 8 planets + 16 dwarf planets)**, **Planets & Dwarfs (`24`)**, or **8 Planets Only**, complete with *Large ↔ Small* ordering, collision-free *Spherical Log-Zoom* `< Prev / Next >` navigation, smooth cursor/1-finger panning with soft spring bounce, 3/4 studio lighting, and seamless animated enter/exit transitions.
-* **🌐 Real-Time Bilingual Support (`EN / ID`), Adaptive HUD & Session Persistence:** Instant switching between **English** and **Bahasa Indonesia** across the colorless **Clear Obsidian Crystal Glass** HUD (*Dark* / *Frosted Light* toggle, **SF Pro / SF Mono** on Apple devices, **Inter / JetBrains Mono** fallback on non-Apple devices), using an **Adaptive Split** layout (left Object Navigator drawer + collapsible pure-GPU `translate3d` Simulation Controls bottom sheet on `≥ 640px`; compact bottom dock + edge-faded horizontal scrollers on `< 640px`), telemetry drawer, 89 planetary & moon astrophysics entries, 16 galactic entities, 12 constellations, guided cinematic tour narration (101 stops: 90 Solar System + 11 Galaxy), and quick search (`/`). Language, HUD theme, visual/layer settings (`Ultra SSAA`, borders, REC options), and your **last active session** (mode, focused object/constellation, camera angle, time speed / `LIVE` rate) are automatically persisted in `localStorage` (cleared cleanly via **Reset**).
-* **🔍 Multi-Tier Anti-Aliasing (`Ultra SSAA 2×`, `4× MSAA`, `GPU AA Lines` & `GLSL fwidth`):** **`Ultra SSAA (2×)` enabled by default** on desktop (`0× MSAA` + gamma-accurate 4-tap RGSS downsample pass up to 4K; **Firefox defaults to `SMAAPass` with SSAA off**, still toggleable), pure **`4× MSAA`** GPU-saver mode on Desktop Chromium when SSAA is disabled, automatic `SMAAPass` fallback for non-MSAA environments, **screen-space AA GPU quad orbit lines**, in-shader `fwidth()`/`dFdx`/`dFdy` specular AA, plus bottom corner **live AA badge** and dynamic **`IDLE` FPS indicator**.
-* **🎨 Object Color Identity & 360° Free Spin:** Every Solar System planet, 5 named Main Belt asteroids + **99942 Apophis** + **101955 Bennu** + **2060 Chiron** + **10199 Chariklo** + Arrokoth (plus green Trojans), comets, 11 spacecraft, 12 constellations, and Milky Way entities carry a distinct accent across **3D labels, navigator dots, and orbit lines** against the colorless HUD glass, paired with a **360° Free Object Spin toggle** in Telemetry, zoom-adaptive **Perihelion / Aphelion** markers, and occlusion-free sunlit tracking for the **Pluto–Charon Barycenter**.
-* **🌍 Hybrid Vector + 3D Shader Earth:** Accurate TopoJSON continent and coastline outlines (`countries-110m`, loaded asynchronously with a procedural offline fallback) plus a **Country Borders & Coastlines (Vector) toggle**, day-night terminator dusk band, warm city night lights, ocean sun-glint specular reflection, **3D spherical-noise clouds with fine close-up cumulus/cirrus relief & 4 seasonal tropical cyclone basins over real oceans**, **distance-LOD GPU micro-detail & micro-normal terrain/ocean ripples**, and distance-LOD **Aurora Borealis & Australis**.
-* **☀️ The Sun & 7 Other Major Planets:** Animated convective plasma photosphere tilted 7.25° with flicker-free analytical corona halo, Mercury surface geology (*Caloris Basin*, *Borealis* plains, *Rupes* scarps, bright-rayed craters), Venus retrograde super-rotating sulfuric cloud layer (~4 days), Mars organic *Valles Marineris* canyon system, *Olympus Mons*, and asymmetric *Planum Boreum* (*Chasma Boreale* & *Olympia Undae*) / *Planum Australe* polar ice caps, **dual-phase periodic zonal jet bands** across all 4 giants (*Jupiter, Saturn, Uranus* with methane wisps, Voyager 2-styled *Neptune* with *Great Dark Spot*, companion cirrus, *Scooter*, and *Dark Spot 2*), *Great Red Spot*, Jupiter polar cyclones, Saturn's north polar hexagon, Keplerian differential ring rotation, and **distance-LOD GPU micro-detail & micro-normal relief** on rocky/icy worlds.
-* **🌕 36 Natural Satellites & Analytical Eclipse Shadows:** Includes the Moon (*lunar maria* & Tycho/Copernicus crater rays), Phobos, Deimos, 4 Galilean moons, 7 major Saturnian moons (including atmospheric Titan and two-toned Iapetus), 5 Uranian moons, 3 Neptunian moons (including retrograde Triton), and dwarf planet moons with icy surface differentiation (tectonic arcs, Miranda's *coronae*, triaxial Hiʻiaka, dark binary **Ilmarë**), equatorial orbital planes, tidal locking, and real-time eclipse shadows.
-* **❄️ 16 Dwarf Planets & Ring Systems:** **Ceres** (NASA Dawn-styled dark regolith, *Kerwan Basin*, *Haulani* rays & smooth *Occator Crater* *Cerealia/Vinalia Faculae*), Orcus (*Anti-Pluto* + Vanth), Pluto (compact binary system around the Pluto–Charon barycenter + Styx, Nix, Kerberos, Hydra), Salacia (+ Actaea), Haumea (rapid 3.9h triaxial ellipsoid + ring & 2 moons), Quaoar (double rings beyond the Roche limit + Weywot), Makemake (+ MK2), Gonggong (+ Xiangliu), Eris (44° inclination + Dysnomia), Sedna, **307261 Máni** *(formerly 2002 MS4, officially named 2025)*, **20000 Varuna** (rapid 6.3h triaxial red Cubewano), **2017 OF201** *(extreme TNO)*, **174567 Varda** (+ giant moon **Ilmarë**), **28978 Ixion**, and **2012 VP113** *(second Sednoid)*, joined by Centaurs **2060 Chiron** & double-ringed **10199 Chariklo** plus NEAs **99942 Apophis** & **101955 Bennu**.
-* **☄️ 4 Iconic Double-Tailed Comets:** *1P/Halley* (162.3° retrograde orbit), *C/1995 O1 (Hale-Bopp)* (89.4° polar orbit), *2P/Encke*, and *67P/Churyumov-Gerasimenko* (bilobed nucleus) with luminous coma plus blue ion tail and dust tail that automatically lengthen near perihelion.
-* **🌠 Interstellar Visitor — 1I/ʻOumuamua:** The first confirmed interstellar object, crossing the Solar System on an open hyperbolic trajectory (`e = 1.201`, perihelion `0.255 AU`, `122.74°` retrograde inclination), rendered as a dark reddish, elongated triaxial body with no coma, with its own entry in the Object Navigator, telemetry drawer, and guided cinematic tour.
-* **🛰️ 11 Procedural 3D Spacecraft (ordered Sun-outward):** *Parker Solar Probe* plunging through the corona, **BepiColombo (MPO)** with white ceramic thermal shields & spinning **BepiColombo Mio (MMO)** magnetosphere orbiter at Mercury, *James Webb Space Telescope (JWST)* with 5-layer Kapton sunshield & 18 gold hexagonal mirrors at L2, **International Space Station (ISS)** in low Earth orbit (`51.64°` prograde West→East) with its 109-m truss, 8 copper-gold solar wings & nadir *Cupola*, **Mars Reconnaissance Orbiter (MRO)** with its 3-m high-gain dish & HiRISE telescope in low polar Mars orbit, *Juno* in Jupiter's polar orbit, *Cassini–Huygens* looping Saturn's rings, plus *New Horizons* (~66.2 AU), *Voyager 2* (~144.5 AU), and *Voyager 1* (~173 AU) cruising into interstellar space.
-* **🪨 Smooth `InstancedMesh` Belts & TNOs:** Thousands of objects across the Main Asteroid Belt (including 4 Vesta, 2 Pallas, 3 Juno, 16 Psyche, 10 Hygiea), Jupiter Trojans (L4 & L5), Kuiper Belt (including contact-binary Arrokoth), and Scattered Disc with smooth-normal indexed geometry and **collision-free zones** around the focused target and camera lens.
-* **✨ 12 Celestial Constellations:** Real RA/Dec sky projections for *Orion, Ursa Major, Cassiopeia, Crux, Scorpius, Cygnus, Leo, Taurus, Canis Major, Lyra, Aquila,* and *Gemini* that tilt `60.2°` with the ecliptic in Helical mode, clickable for astronomical inspection with `Prev / Next / Exit` navigation.
-* **⏱️ Seamless LIVE Ephemeris Sync, Time Control (`Arc Jog-Shuttle`), Cinematic Tour & Cam Bar:** The **LIVE (`REAL RATE`)** button smoothly interpolates planets, dwarf planets, major asteroids/comets (J2000 longitudes), lunar phase, and Earth's UTC day-night rotation to today's real-time sky while advancing all **36 natural satellites and 7 orbiting spacecraft** (`ISS`, `MRO`, `BepiColombo MPO/Mio`, `Parker`, `Juno`, `Cassini`) at their **true sidereal orbital rates** inside the **Time Control** bar, paired with a calm **`2.0 days/sec` (`0.0x`)** default speed, **slow-motion preset pills (`1 min`, `1 hr`, `6 hr`, `1 day`, `2 day`)** + `<< / >>` stepping ladder, a multi-chapter guided camera tour, quick search across all bodies, and an expandable pill **Cam Bar** with **6 follow camera presets** (**Day Side** & **Chase** orbit-locked to Sun–object motion, sunlit 3/4 **Cinematic** free-orbit framing, and automatic close-up **Atmosphere** framing for spacecraft).
-* **🎬 Full HD WebCodecs Video Clip Recorder (`V`) & 1-Click 3D Photo (`P`) + Anti-Drop Mode:** Capture the 3D canvas cleanly without HUD — either instant **PNG photos** (`Photo` button / `P`) or **MP4 video** (`REC` / `V`, with orbit lines and asteroid belts automatically hidden unless toggled or focusing an asteroid/Kuiper body) in **Screen**, **16:9 Full HD (`1920×1080`)**, or **9:16 Vertical / Reels (`1080×1920`)** at **30 FPS / 60 FPS**, complete with English object-named output files (`<object>-...png` / `.mp4`), **Desktop Web Worker offloading**, hybrid anti-skip *CFR/VFR* VSync pacing, stable **Mobile Main-Thread** even-dimension encoding, and an **Anti-Drop (Lock FPS)** toggle.
-* **📏 Interactive 3D Distance & Light-Time Ruler (`X`):** Measure live real-space Keplerian distances (**AU / km**) and one-way light-time between any two Solar System objects (Sun, planets, dwarf planets, 36 moons, comets, asteroids, or spacecraft) via header button or Telemetry Drawer, automatically displaying **2-way Round-Trip Signal (RTT)** whenever a spacecraft is selected.
+### 📏 Size Lineup (`U`)
+- Puts bodies side by side at true relative diameters, with Earth-ratio badges.
+- Three presets: With Sun (25 objects: the Sun at 109× Earth, 8 planets, 16 dwarf planets), Planets & Dwarfs (24), and 8 Planets.
+- Sort large to small, step through with Prev and Next, or drag to pan.
+
+### 🌐 Interface and Languages
+- Switch between English and Indonesian at any time, with a dark or light theme.
+- The layout adapts to the screen: side drawer and bottom sheet on wide screens, compact dock on phones.
+- The telemetry panel covers 92 planets, moons and smaller bodies, 16 galactic entities and 12 constellations.
+- Search with `/`. Your settings and last session are saved in the browser, and Reset clears them.
+
+### 🔍 Anti-Aliasing
+- Ultra SSAA (2×) is on by default on desktop. Firefox uses SMAA instead, though you can still turn SSAA on.
+- With SSAA off, desktop Chromium falls back to 4× MSAA to save GPU power.
+- Badges in the bottom corner show the active mode and frame rate.
+
+### 🎨 Colors and Inspection
+- Planets, notable asteroids, comets, spacecraft and constellations each have their own color for labels, dots and orbit lines.
+- Spin any focused object freely, and see where its perihelion and aphelion are.
+- The Pluto-Charon barycenter can be selected on its own.
+
+### 🌍 Earth
+- Vector coastlines and country borders that you can toggle.
+- Day and night terminator, city lights, sun glint on the ocean and auroras at both poles.
+- 3D noise clouds with four seasonal cyclone basins, plus extra surface detail up close.
+
+### ☀️ Sun and Planets
+- An animated plasma Sun with a corona.
+- Surface features such as Mercury's Caloris Basin, Mars' Valles Marineris and Olympus Mons, and both Martian polar caps.
+- Venus has a fast retrograde cloud layer. The giant planets have moving cloud bands, including Jupiter's Great Red Spot and Saturn's polar hexagon.
+
+### 🌕 39 Natural Satellites
+- The Moon, Phobos, Deimos, the four Galilean moons and Amalthea.
+- 9 Saturnian moons (including Titan, Iapetus with its ridge, Hyperion and Phoebe), 5 Uranian and 3 Neptunian moons.
+- Moons of dwarf planets, including Ilmarë and Hiʻiaka.
+- Tidal locking and real-time eclipse shadows.
+
+### ❄️ 16 Dwarf Planets
+- Ceres, Orcus, Pluto, Salacia, Haumea, Quaoar, Makemake, Gonggong, Eris and Sedna.
+- 307261 Máni (formerly 2002 MS4, named in 2025), 20000 Varuna, 2017 OF201, 174567 Varda, 28978 Ixion and 2012 VP113.
+- Also in the scene: Centaurs 2060 Chiron and 10199 Chariklo, and near-Earth asteroids 99942 Apophis and 101955 Bennu.
+
+### ☄️ Comets and 1I/ʻOumuamua
+- Halley, Hale-Bopp, Encke and 67P/Churyumov-Gerasimenko, with tails that grow near perihelion.
+- 1I/ʻOumuamua, the first confirmed interstellar object, on its hyperbolic path (e = 1.201, perihelion 0.255 AU, inclination 122.74°).
+
+### 🛰️ 11 Spacecraft
+- From the Sun outward: Parker Solar Probe, BepiColombo (MPO and Mio), JWST, ISS, Mars Reconnaissance Orbiter, Juno, Cassini-Huygens, New Horizons, Voyager 2 and Voyager 1.
+
+### 🪨 Belts and Constellations
+- Thousands of objects in the asteroid belt, Jupiter Trojans, Kuiper Belt and Scattered Disc, kept clear of the camera and your target.
+- 12 clickable constellations at their real sky coordinates.
+
+### ⏱️ Time, Tour and Camera
+- LIVE mode moves the Solar System to today's sky, with real orbital speeds for all 39 moons and 7 orbiting spacecraft.
+- The default speed is 2 days per second, with slow presets from 1 minute to 2 days.
+- A guided tour with 101 stops (90 Solar System, 11 Galaxy).
+- Six follow-camera angles, including a low-orbit atmosphere view.
+
+### 🎬 Photo and Video
+- Take a PNG photo with `P` or record MP4 video with `V`, without the interface in the frame.
+- Choose full screen, 1920×1080 or 1080×1920, at 30 or 60 FPS.
+- Anti-Drop locks the frame rate while recording.
+
+### 📐 Distance Ruler (`X`)
+- Measures distance and light travel time between any two objects in the Solar System.
+- For spacecraft, it also shows the round-trip signal time.
 
 ---
 
@@ -119,6 +172,8 @@ This project is a **single-file HTML** application with no build step or local p
 * **TopoJSON (`world-atlas@2/countries-110m`)**: Earth borders & coastlines with a zero-dependency decoder and procedural fallback
 * **Tailwind CSS**: Responsive colorless **Clear Obsidian Crystal Glass** HUD (*Dark Obsidian / Frosted Ice Light theme toggle*, *Adaptive Split* layout with pure-GPU `translate3d` collapsible bottom sheet, seamless *inner-hairline* pills & anti-wash-out floating buttons, *Luminous Touch Halo* sliders, *Jelly Stretch* tactile switches, and zero-flicker `0.24s` single-layer glass popups) with native **SF Pro / SF Mono** on Apple devices and **Inter / JetBrains Mono** fallback across Desktop, Mobile Portrait & Landscape
 * **WebCodecs (`VideoEncoder` + `mp4-muxer`) & `MediaRecorder`**: Full HD MP4 video recording directly from the WebGL canvas
+* **Rendering details**: 4-tap RGSS downsample up to 4K, screen-space anti-aliased orbit lines, `fwidth()` specular AA, GPU `translate3d` bottom sheet
+* **Recording details**: Web Worker offloading on desktop, hybrid CFR/VFR frame pacing, even-dimension main-thread encoding on mobile
 
 ---
 
