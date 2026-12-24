@@ -6049,7 +6049,7 @@
         omega: 29,
         ascNode: 48.3,
         orbitSpeed: 0.42,
-        rotationSpeed: 0.03,
+        rotationSpeed: 0.63, // Resonansi spin-orbit 3:2: spin = 1,5x orbitSpeed, hari Matahari = 2 orbit
         axialTilt: 0.03,
         stats: {
           distance: '0,39 SA (57,9 Juta km)',
@@ -6471,7 +6471,7 @@
         ascNode: 283.2,
         orbitSpeed: 0.084,
         rotationSpeed: 0.606,
-        axialTilt: 60.0,
+        axialTilt: 119.0, poleNode: 36.0, // Pole λ306° β-29° (Vernazza dkk 2020), retrograde; poleNode = λ + 90
         initialPhase: 0.25,
         stats: {
           distance: '3,14 SA (470 Juta km)',
@@ -6551,7 +6551,7 @@
         ascNode: 293.9, // 203,9 + 90: selaraskan frame LIVE planet L0, flyby jatuh Apr 2029
         orbitSpeed: 0.2257, // periode 0,886 thn, sesuai 323,6 hari aslinya
         rotationSpeed: 0.28,
-        axialTilt: 149.0,
+        axialTilt: 175.0, poleNode: 5.0, // Vektor momentum sudut λ275° β-85° (Lee dkk 2022), badan tumbling mengelilinginya; poleNode = λ + 90
         initialPhase: 0.514,
         stats: {
           distance: '0,92 SA (0,75 – 1,10 SA)',
@@ -6590,7 +6590,7 @@
         ascNode: 300.4,
         orbitSpeed: 0.0185,
         rotationSpeed: 1.25,
-        axialTilt: 42.0,
+        axialTilt: 62.1, poleNode: 227.6, // Pole cincin λ137,6° β27,9°, cincin sebidang ekuator; poleNode = λ + 90
         initialPhase: 3.15,
         ring: { inner: 1.45, outer: 1.92, type: 'chariklo' },
         stats: {
@@ -8012,7 +8012,7 @@
         ascNode: 79.4,
         orbitSpeed: 0.0114,
         rotationSpeed: 0.367,
-        axialTilt: 29.0,
+        axialTilt: 75.0, // Belum terukur: titik tengah rentang 63-87° lawan ekliptika dari orbit MK2 (Parker dkk 2016), azimut pole belum diketahui
         initialPhase: 5.55,
         stats: {
           distance: '45,79 SA (6,85 Miliar km)',
@@ -14124,7 +14124,7 @@
         // Grup Kemiringan Sumbu (Axial Tilt) + Offset Biner (khusus Pluto-Charon) + Grup Inspeksi Putar Bebas 360°
         const tiltGroup = new THREE.Group();
         if (data.poleNode !== undefined) {
-          // Pole induk katai = normal bidang orbit bulan utamanya: ekuator (dan cincin) sebidang orbit bulan.
+          // Pole eksplisit: induk katai dari normal bidang orbit bulan utamanya, asteroid/Centaur dari pole terukur (poleNode = bujur ekliptika pole + 90).
           // Normal bidang orbit dalam konvensi computeOrbitalPosition: (sin i sin node, cos i, sin i cos node).
           const pInc = THREE.MathUtils.degToRad(data.axialTilt || 0);
           const pNode = THREE.MathUtils.degToRad(data.poleNode || 0);
