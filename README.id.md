@@ -17,9 +17,7 @@
 ![Peta Galaksi Bima Sakti (SBbc)](assets/milkyway.png)
 *Peta Galaksi Bima Sakti (`SBbc`): hingga 75.000 bintang & 7 galaksi satelit*
 
-Simulasi interaktif berbasis **Three.js** (WebGL) tentang mekanika orbit Kepler, dari Tata Surya sampai Galaksi Bima Sakti, dalam **Bahasa Indonesia** atau **English**.
-
-Isinya 8 planet, 16 planet katai, 39 satelit alami, 4 komet berekor ganda, **11 wahana antariksa**, objek antarbintang **1I/ʻOumuamua**, serta ribuan asteroid dan objek trans-Neptunus, termasuk **99942 Apophis**, **101955 Bennu**, **2060 Chiron**, dan **10199 Chariklo** yang bercincin ganda. Permukaan dan atmosfernya dibuat dengan shader, dan Bumi dilengkapi garis pantai vektor, awan siklon, serta aurora. Kamu juga bisa membandingkan ukuran lewat **Size Lineup** atau menjelajahi peta galaksi 3D.
+Simulasi astronomi interaktif berbasis WebGL (**Three.js**) yang memvisualisasikan mekanika orbit Keplerian dari skala Tata Surya hingga struktur Galaksi Bima Sakti secara *real-time* dalam dua bahasa (**Indonesia / English**). Dilengkapi tekstur permukaan dan *shader* atmosfer prosedural, Bumi hybrid vektor dengan awan siklon & aurora, 8 planet utama, 16 planet katai, 39 satelit alami, 4 komet berekor ganda, **11 wahana antariksa ikonik**, ribuan objek sabuk asteroid & TNO dengan zona bebas tabrakan (termasuk NEA **101955 Bennu** & **99942 Apophis**, serta Centaur bercincin **10199 Chariklo** & **2060 Chiron**), **mode Perbandingan Ukuran (*Size Lineup*) interaktif**, serta peta 3D Galaksi Bima Sakti.
 
 🔗 [**Live Demo**](https://3d-solar-system-simulator.vercel.app/)
 
@@ -40,73 +38,22 @@ Isinya 8 planet, 16 planet katai, 39 satelit alami, 4 komet berekor ganda, **11 
 
 ## ✨ Fitur Utama
 
-### 📏 Size Lineup (`U`)
-- Menjajarkan benda langit sesuai skala diameter aslinya, lengkap dengan rasio terhadap Bumi.
-- Ada tiga pilihan: Dengan Matahari (25 objek: Matahari 109× Bumi, 8 planet, 16 planet katai), Planet & Katai (24), dan 8 Planet.
-- Urutkan dari besar ke kecil, pindah lewat Prev dan Next, atau geser langsung.
-
-### 🌐 Tampilan dan Bahasa
-- Bisa ganti Indonesia atau English kapan saja, dengan tema gelap atau terang.
-- Tata letaknya menyesuaikan layar: panel samping dan panel bawah di layar lebar, dock ringkas di HP.
-- Panel telemetri memuat 92 planet, satelit, dan benda kecil, 16 objek galaksi, serta 12 rasi bintang.
-- Cari objek dengan `/`. Setelan dan sesi terakhir tersimpan di browser, dan bisa dihapus lewat Reset.
-
-### 🔍 Anti-Aliasing
-- Ultra SSAA (2×) aktif secara default di desktop. Firefox memakai SMAA, tapi SSAA tetap bisa dinyalakan.
-- Kalau SSAA dimatikan, Chromium desktop pindah ke 4× MSAA supaya GPU lebih ringan.
-- Indikator di pojok bawah menunjukkan mode yang aktif dan frame rate.
-
-### 🎨 Warna dan Inspeksi
-- Planet, asteroid penting, komet, wahana, dan rasi punya warna sendiri di label, titik navigasi, dan garis orbit.
-- Objek yang sedang difokuskan bisa diputar bebas, dengan penanda perihelion dan aphelion.
-- Barisenter Pluto-Charon bisa dipilih tersendiri.
-
-### 🌍 Bumi
-- Garis pantai dan batas negara berbentuk vektor yang bisa dimatikan.
-- Batas siang dan malam, lampu kota, pantulan Matahari di laut, serta aurora di kedua kutub.
-- Awan 3D dengan empat wilayah siklon musiman, plus detail permukaan tambahan saat didekati.
-
-### ☀️ Matahari dan Planet
-- Matahari dengan plasma beranimasi dan korona.
-- Bentang alam seperti Caloris Basin di Merkurius, Valles Marineris dan Olympus Mons di Mars, serta kedua tudung es kutubnya.
-- Venus punya lapisan awan cepat yang berputar terbalik. Planet raksasa punya pita awan yang bergerak, termasuk Bintik Merah Besar Jupiter dan heksagon kutub Saturnus.
-
-### 🌕 39 Satelit Alami
-- Bulan, Phobos, Deimos, empat satelit Galilea, dan Amalthea.
-- 9 satelit Saturnus (termasuk Titan, Iapetus dengan punggungannya, Hyperion, dan Phoebe), 5 satelit Uranus, dan 3 satelit Neptunus.
-- Satelit planet katai, termasuk Ilmarë dan Hiʻiaka.
-- Penguncian pasang surut dan bayangan gerhana real-time.
-
-### ❄️ 16 Planet Katai
-- Ceres, Orcus, Pluto, Salacia, Haumea, Quaoar, Makemake, Gonggong, Eris, dan Sedna.
-- 307261 Máni (dulu 2002 MS4, diberi nama pada 2025), 20000 Varuna, 2017 OF201, 174567 Varda, 28978 Ixion, dan 2012 VP113.
-- Ada juga Centaur 2060 Chiron dan 10199 Chariklo, serta asteroid dekat Bumi 99942 Apophis dan 101955 Bennu.
-
-### ☄️ Komet dan 1I/ʻOumuamua
-- Halley, Hale-Bopp, Encke, dan 67P/Churyumov-Gerasimenko, dengan ekor yang memanjang saat mendekati perihelion.
-- 1I/ʻOumuamua, objek antarbintang pertama yang terkonfirmasi, di lintasan hiperboliknya (e = 1,201, perihelion 0,255 SA, inklinasi 122,74°).
-
-### 🛰️ 11 Wahana Antariksa
-- Urut dari Matahari: Parker Solar Probe, BepiColombo (MPO dan Mio), JWST, ISS, Mars Reconnaissance Orbiter, Juno, Cassini-Huygens, New Horizons, Voyager 2, dan Voyager 1.
-
-### 🪨 Sabuk dan Rasi Bintang
-- Ribuan objek di sabuk asteroid, Trojan Jupiter, Sabuk Kuiper, dan Scattered Disc, yang tidak menabrak kamera atau target.
-- 12 rasi bintang yang bisa diklik, di koordinat langit aslinya.
-
-### ⏱️ Waktu, Tur, dan Kamera
-- Mode LIVE memindahkan Tata Surya ke posisi langit hari ini, dengan laju orbit asli untuk 39 satelit dan 7 wahana pengorbit.
-- Kecepatan default 2 hari per detik, dengan pilihan lambat dari 1 menit sampai 2 hari.
-- Tur terpandu berisi 101 pemberhentian (90 Tata Surya, 11 Galaksi).
-- Enam sudut kamera pelacakan, termasuk pandangan atmosfer dari orbit rendah.
-
-### 🎬 Foto dan Video
-- Ambil foto PNG dengan `P` atau rekam video MP4 dengan `V`, tanpa tampilan antarmuka di hasilnya.
-- Pilih layar penuh, 1920×1080, atau 1080×1920, pada 30 atau 60 FPS.
-- Anti-Drop mengunci frame rate selama merekam.
-
-### 📐 Penggaris Jarak (`X`)
-- Mengukur jarak dan waktu tempuh cahaya antara dua objek mana pun di Tata Surya.
-- Untuk wahana, waktu sinyal pulang-pergi juga ditampilkan.
+* **📏 Mode Perbandingan Ukuran / *Size Lineup* (`U`):** Menjajarkan diameter sejajar berdasar skala asli dengan rasio ukuran terhadap Bumi (*badge* otomatis): pilihan **Dengan Matahari (`25` objek, default: Matahari `109×` Bumi + 8 planet + 16 planet katai)**, **Planet & Katai (`24`)**, serta **8 Planet Saja**, lengkap dengan urutan *Besar ↔ Kecil*, navigasi `< Prev / Next >` berbasis *Spherical Log-Zoom* anti-tabrakan, geser bebas kursor/1 jari dengan efek *spring bounce* halus, pencahayaan studio 3/4 + kemunculan Matahari lembut, serta transisi masuk/keluar *seamless* kembali ke mode sebelumnya.
+* **🌐 Dukungan Dwibahasa Real-Time (`ID / EN`), HUD Adaptif & Simpan Sesi Otomatis:** Pengalih bahasa instan antara **Bahasa Indonesia** dan **English** di antarmuka **Clear Obsidian Crystal Glass** tanpa tint warna (*Dark* / *Frosted Light*, **SF Pro / SF Mono** native di Apple dengan *fallback* **Inter / JetBrains Mono** di perangkat non-Apple), memakai tata letak **Adaptive Split** (*drawer* Navigasi Objek kiri + *bottom sheet* Kontrol Simulasi pure-GPU `translate3d` pada `≥ 640px`; dock bawah ringkas + pudar tepi *scroll* dua arah pada `< 640px`), panel telemetri, 92 entri astrofisika, 16 entitas galaksi, 12 rasi bintang, tur sinematik (101 pemberhentian: 90 Tata Surya + 11 Galaksi), dan pencarian cepat (`/`). Bahasa, tema HUD, seluruh setelan visual/*layer* (`Ultra SSAA`, batas vektor, opsi REC), serta **sesi terakhir** (mode aktif, objek/rasi fokus, sudut kamera, & kecepatan waktu / `LIVE`) tersimpan otomatis di `localStorage` (dan bersih kembali lewat tombol **Reset**).
+* **🔍 Anti-Aliasing Bertingkat (`Ultra SSAA 2×`, `4× MSAA`, `GPU AA Lines` & `GLSL fwidth`):** **Default aktif `Ultra SSAA (2×)`** di desktop (`0× MSAA` + *4-tap RGSS downsample pass* gamma-akurat hingga 4K; **Firefox default `SMAAPass` dengan SSAA mati**, tetap bisa diaktifkan manual), mode hemat GPU **`4× MSAA` murni** di Desktop Chromium saat SSAA dimatikan, *fallback* `SMAAPass` otomatis untuk browser non-MSAA, garis orbit berbasis **quad GPU *screen-space* anti-aliased**, serta *in-shader* `fwidth()`/`dFdx`/`dFdy` specular AA, lengkap dengan **indikator AA** di pojok kanan bawah dan badge **`IDLE` FPS** dinamis.
+* **🎨 Identitas Warna Objek & Putar Bebas 360°:** Setiap objek Tata Surya, 5 asteroid utama + **101955 Bennu** + **99942 Apophis** + **10199 Chariklo** + **2060 Chiron** + Arrokoth (dengan Trojan tetap hijau), komet, 11 wahana, 12 rasi bintang, dan entitas Bima Sakti memiliki warna unik pada **label 3D, titik navigasi, dan garis orbit** di atas kaca HUD yang netral (*colorless*), dilengkapi **toggle Putar Objek Bebas 360°** di panel Telemetri serta penanda **Perihelion / Aphelion** dan **Barisenter Pluto–Charon** anti-oklusi.
+* **🌍 Bumi Detail Hybrid (Vektor + Shader 3D):** Peta benua & garis pantai presisi berbasis TopoJSON (`countries-110m`, asinkron dengan *fallback* prosedural saat *offline*) lengkap dengan **toggle Batas Negara & Pantai (Vektor)** di panel Telemetri, siklus siang-malam dengan pita senja terminator, lampu kota keemasan, pantulan *sun-glint* samudra, **awan *3D spherical noise* berdetail kumulus/sirus halus dengan 4 cekungan siklon tropis musiman di samudra nyata**, ***distance-LOD GPU micro-detail & micro-normal* daratan/riak laut**, serta **Aurora Borealis & Australis** di kutub berbasis LOD jarak kamera agar tetap ringan.
+* **☀️ Matahari & 8 Planet Utama:** *Shader* plasma konvektif beranimasi dengan kemiringan sumbu 7,25° pada Matahari dan korona bola analitik bebas *flicker*, fitur geologi Merkurius (*Caloris Basin*, dataran *Borealis*, tebing *Rupes*, & kawah bercahaya), dek awan asam sulfat Venus bersuper-rotasi *retrograde* (~4 hari), ngarai *Valles Marineris* Mars organik, *Olympus Mons* & tudung es kutub *Planum Boreum* (*Chasma Boreale* & *Olympia Undae*) serta *Planum Australe* asimetris, **pita angin jet zonal *dual-phase* bebas distorsi** pada 4 planet raksasa (*Jupiter, Saturnus, Uranus* dengan badai metana, serta *Neptunus* bergaya Voyager 2 dengan *Great Dark Spot*, sirus pendamping, *Scooter*, & *Dark Spot 2*), *Great Red Spot*, siklon kutub Jupiter, heksagon kutub utara Saturnus, rotasi diferensial Keplerian pada cincin Saturnus, serta ***distance-LOD GPU micro-detail & micro-normal* relief** untuk dunia berbatu/es.
+* **🌕 39 Satelit Alami & Bayangan Gerhana Analitik:** Mencakup Bulan (*lunar maria* & sinar kawah Tycho/Copernicus), Phobos, Deimos, Amalthea plus 4 satelit Galilea, 9 satelit Saturnus (termasuk Titan beratmosfer, Hyperion yang rotasinya kacau, Iapetus dua warna, dan Phoebe *retrograde*), 5 satelit Uranus, 3 satelit Neptunus (Proteus, Triton *retrograde*, dan Nereid yang eksentrik), serta satelit planet katai (termasuk Ilmarë raksasa Varda yang berorbit sangat miring 77,4°) dengan diferensiasi fitur permukaan es (busur tektonik, *coronae* Miranda, rekonstruksi triaksial Hiʻiaka), bidang orbit ekuatorial, penguncian pasang surut (*tidal locking*), dan bayangan gerhana *real-time*.
+* **❄️ 16 Planet Katai & Sistem Cincinnya:** **Ceres** (regolith gelap ala NASA Dawn, *Kerwan Basin*, ejekta *Haulani*, & Kawah *Occator* *Cerealia/Vinalia Faculae* halus), Orcus (*Anti-Pluto* + Vanth), Pluto (dengan 5 satelit: Charon, Styx, Nix, Kerberos, Hydra), Salacia (+ Actaea), Haumea (elipsoid triaksial berotasi 3,9 jam + cincin & 2 satelit), Quaoar (sistem cincin ganda di luar batas Roche + Weywot), Makemake (+ MK2), Gonggong (+ Xiangliu), Eris (inklinasi 44° + Dysnomia), Sedna, **307261 Máni** *(dulu 2002 MS4, resmi dinamai 2025)*, **20000 Varuna** (Cubewano merah berotasi cepat 6,3 jam), **174567 Varda** (biner klasik panas merah moderat + Ilmarë raksasa berorbit 77,4°), **28978 Ixion** (plutino gelap resonan 3:2), **2017 OF201** (orbit ekstrem ~24.300 tahun hingga ~1.635 SA), serta **2012 VP113** (sednoid Awan Oort dalam), bersama **Centaur bercincin ganda 10199 Chariklo**, **asteroid-komet bercincin tiga 2060 Chiron**, **NEA 101955 Bennu**, dan **asteroid Aten 99942 Apophis**.
+* **☄️ 4 Komet Ikonik Berekor Ganda Dinamis:** *1P/Halley* (orbit *retrograde* 162,3°), *C/1995 O1 (Hale-Bopp)* (orbit polar 89,4°), *2P/Encke*, dan *67P/Churyumov-Gerasimenko* (inti berlobus ganda) dengan koma bercahaya serta ekor ion biru dan ekor debu yang memanjang otomatis saat mendekati perihelion.
+* **🛰️ 11 Wahana Antariksa Ikonik (3D Prosedural, terurut dari Matahari):** *Parker Solar Probe* menembus korona, **BepiColombo (MPO)** berbalut keramik putih & **BepiColombo Mio (MMO)** oktagonal berputar di orbit polar Merkurius, *James Webb Space Telescope (JWST)* dengan 5 lapis perisai Kapton & 18 cermin emas di L2, **International Space Station (ISS)** di orbit rendah Bumi (`51,64°` prograde Barat→Timur) dengan rangka 109 m, 8 sayap surya tembaga-emas & kubah *Cupola*, **Mars Reconnaissance Orbiter (MRO)** dengan antena 3 m & teleskop HiRISE di orbit polar Mars, *Juno* pada orbit polar Jupiter, *Cassini–Huygens* mengitari cincin Saturnus, serta *New Horizons* (~66,2 SA), *Voyager 2* (~144,5 SA), dan *Voyager 1* (~173 SA) menuju ruang antarbintang.
+* **🪨 Populasi Sabuk & TNO (`InstancedMesh` Halus):** Simulasi ribuan objek Sabuk Asteroid Utama (termasuk 4 Vesta, 2 Pallas, 3 Juno, 16 Psyche, 10 Hygiea), Trojan Jupiter (L4 & L5), Sabuk Kuiper (termasuk objek kontak-biner Arrokoth), dan *Scattered Disc* (membentang hingga aphelion **2017 OF201** ~1.635 SA) dengan geometri terindeks *smooth normals* serta **zona bebas tabrakan** di sekitar objek fokus & lensa kamera.
+* **✨ 12 Rasi Bintang Bola Langit:** Proyeksi koordinat langit nyata (RA/Dec) untuk *Orion, Ursa Major, Cassiopeia, Crux, Scorpius, Cygnus, Leo, Taurus, Canis Major, Lyra, Aquila,* dan *Gemini* yang ikut berotasi `60,2°` di mode Heliks, lengkap dengan warna khas tiap rasi yang dapat diklik untuk inspeksi astronomi beserta navigasi `Prev / Next / Exit`.
+* **⏱️ Sinkronisasi LIVE Real-Time, Simulasi Waktu (`Arc Jog-Shuttle`), Tur Sinematik & Cam Bar:** Tombol **LIVE (`REAL RATE`)** meluncurkan 76 objek tersinkron (38 objek heliosentris: 8 planet + 16 planet katai + 10 asteroid/KBO + 4 komet; efemeris J2000, ditambah fase Bulan, seluruh 35 satelit (29 satelit planet dan Pluto dari Phobos sampai Hydra, plus 6 satelit planet katai: Vanth, Actaea, Namaka, Hiʻiaka, Weywot, dan Xiangliu), serta fase perihelion/perijove Parker dan Juno), dan rotasi siang-malam Bumi (UTC) ke posisi langit saat ini sekaligus menggerakkan seluruh **39 satelit alami & 7 wahana pengorbit** (`ISS`, `MRO`, `BepiColombo MPO/Mio`, `Parker`, `Juno`, `Cassini`) pada **laju orbit sideris nyatanya** di dalam bilah **Simulasi Waktu / Time Control**, disertai *default* laju **`2,0 hari/dtk` (`0.0x`)**, **chip laju lambat (`1 mnt`, `1 jam`, `6 jam`, `1 hari`, `2 hari`)** + tangga kontrol `<< / >>`, tur kamera otomatis lintas bab, pencarian cepat, dan kapsul **Cam Bar** dengan **6 *preset* sudut kamera pelacakan** (**Sisi Siang** & **Belakang** terkunci mengikuti orbit Matahari, **Sinematik** 3/4 sisi siang bebas rotasi, serta fokus **Atmosfer** otomatis untuk wahana).
+* **🧭 Kutub Rotasi IAU & Fase Spin Meridian Utama:** Kedelapan planet dan Pluto memakai **arah kutub terukur IAU WGCCRE (RA/Dec)**, jadi bidang cincin, orbit ekuatorial satelit, dan kemiringan sumbu berada di orientasi aslinya, dan **mode LIVE mengatur fase spin tiap planet dari meridian utama IAU (W = W0 + Wdot × hari sejak J2000)**, menempatkan fitur permukaan seperti Great Red Spot dan Valles Marineris di bujur sebenarnya untuk tanggal hari ini. Orbit satelit-satelit utama memakai **elemen rata-rata asli JPL SSD**, dan kutub asteroid berasal dari pengukuran (**Dawn** untuk Ceres dan Vesta, **OSIRIS-REx** untuk Bennu, **New Horizons** untuk Arrokoth, kutub cincin untuk Chariklo dan Chiron).
+* **🎬 Perekam Klip Video Full HD WebCodecs (`V`) & Foto Kanvas 3D 1-Klik (`P`) + Mode Anti-Drop:** Tangkap kanvas 3D langsung tanpa HUD — baik **foto PNG instan** (tombol **Foto** / `P`) maupun **video MP4** (**REC** / `V`, dengan garis orbit & *noise* sabuk asteroid otomatis tersembunyi kecuali diaktifkan atau saat memfokuskan asteroid/Kuiper) dalam format **Screen (`Layar Penuh`)**, **16:9 Full HD (`1920×1080`)**, atau **9:16 Vertikal / Reels (`1080×1920`)** pada **30 FPS / 60 FPS** dengan penamaan file otomatis berbahasa Inggris sesuai objek (`<object>-...png` / `.mp4`), **Desktop Web Worker offload**, pacing VSync hybrid *CFR/VFR* anti-skip, kompatibilitas *Mobile Main-Thread* (*even-dimension crop*), dan opsi **Anti-Drop (Kunci FPS)**.
+* **📏 Penggaris Jarak & Waktu Cahaya 3D (`X`):** Ukur jarak fisika nyata (**SA / km**) dan waktu tempuh cahaya 1 arah secara *real-time* antara 2 objek Tata Surya mana saja (Matahari, planet, planet katai, 39 satelit, komet, asteroid, maupun wahana) dari tombol header atau panel Telemetri, lengkap dengan **sinyal pulang-pergi (RTT)** otomatis saat melibatkan wahana antariksa.
 
 ---
 
@@ -172,14 +119,13 @@ Proyek ini berbentuk **single-file HTML** tanpa proses *build* atau instalasi de
 * **TopoJSON (`world-atlas@2/countries-110m`)**: Data batas negara & garis pantai Bumi dengan decoder *zero-dependency* dan *fallback* prosedural
 * **Tailwind CSS**: Tata letak antarmuka HUD responsif bergaya **Clear Obsidian Crystal Glass** (*tema Gelap Obsidian / Terang Frosted Ice*, tata letak *Adaptive Split* dengan *bottom sheet* pure-GPU `translate3d`, tepian pill *inner-hairline* anti-*wash-out*, slider *Luminous Touch Halo*, sakelar *Jelly Stretch* taktil, serta animasi popup 1-lapis `0.24s` bebas *flicker*) memakai **SF Pro / SF Mono** native di Apple dan *fallback* **Inter / JetBrains Mono** di Desktop, Mobile Portrait & Landscape
 * **WebCodecs (`VideoEncoder` + `mp4-muxer`) & `MediaRecorder`**: Perekaman video MP4 langsung dari kanvas WebGL beresolusi Full HD
-* **Detail rendering**: downsample RGSS 4-tap hingga 4K, garis orbit anti-aliased di *screen-space*, specular AA dengan `fwidth()`, *bottom sheet* GPU `translate3d`
-* **Detail perekaman**: Web Worker di desktop, pacing frame hybrid CFR/VFR, encoding *main-thread* berdimensi genap di HP
 
 ---
 
 ## 📚 Referensi Ilmiah
 
 * **NASA JPL Solar System Dynamics (SSD) & Horizons:** Elemen orbit J2000, periode rotasi, kemiringan sumbu, serta parameter fisik planet, satelit alami, asteroid utama, dan komet.
+* **IAU Working Group on Cartographic Coordinates and Rotational Elements (WGCCRE):** Arah kutub rotasi (RA/Dec) dan elemen meridian utama (W0/Wdot) untuk planet dan Pluto.
 * **IAU Minor Planet Center (MPC):** Klasifikasi planet katai/TNO (termasuk grup Plutino, Cubewano, Scattered Disc, dan Sednoid) serta pembaruan jumlah satelit resmi (Saturnus `274`, Uranus `29`, Jupiter `95`).
 * **NASA / ESA / JAXA Mission Archives:** Data teknis wahana, lintasan, dan status misi terkini (*Parker Solar Probe, BepiColombo MPO & Mio, JWST, ISS, MRO, Juno, Cassini–Huygens, New Horizons, Voyager 1 & 2*).
 * **GRAVITY Collaboration, Event Horizon Telescope (EHT), Fermi/eROSITA & ESA Gaia:** Parameter massa dan horizon peristiwa *Sagittarius A\**, struktur spiral *SBbc* Bima Sakti, kinematika Matahari di *Orion–Cygnus Spur*, serta lobus *Fermi & eROSITA*.
