@@ -11941,6 +11941,44 @@
       });
     }
 
+    // Bidang orbit Bulan bergerak dari epoch J2000: node regresi -0,052954°/hari (periode
+    // 18,6 thn), omega presesi +0,164357°/hari (bujur perigeum 8,85 thn). Garis orbit dan
+    // normal orbit dibangun ulang dari elemen efektif (data J2000 + offset LIVE) supaya
+    // tetap nempel ke posisi Bulan dan sumbu tidal-lock-nya ikut bidang yang benar.
+    function updateMoonOrbitElements(m) {
+      const d = m.data;
+      const a = d.orbitRadius;
+      const e = d.eccentricity || 0;
+      const segments = (e > 0.3 || a > 200) ? 360 : 256;
+      if (!m._orbitSegPos || m._orbitSegPos.length !== segments * 6) m._orbitSegPos = new Float32Array(segments * 6);
+      const segPos = m._orbitSegPos;
+      const b = a * Math.sqrt(1 - e * e);
+      const inc = THREE.MathUtils.degToRad(d.inclination || 0);
+      const omega = THREE.MathUtils.degToRad(m.omega + (m.omegaOffsetDeg || 0));
+      const asc = THREE.MathUtils.degToRad((d.ascNode || 0) + (m.nodeOffsetDeg || 0));
+      const cosO = Math.cos(omega), sinO = Math.sin(omega);
+      const sinI = Math.sin(inc), cosI = Math.cos(inc);
+      const cosA = Math.cos(asc), sinA = Math.sin(asc);
+      for (let i = 0; i < segments; i++) {
+        for (let k = 0; k < 2; k++) {
+          const E = ((i + k) / segments) * Math.PI * 2;
+          const xOrb = a * (Math.cos(E) - e);
+          const zOrb = -b * Math.sin(E);
+          const x1 = xOrb * cosO + zOrb * sinO;
+          const z1 = -xOrb * sinO + zOrb * cosO;
+          const y2 = -z1 * sinI;
+          const z2 = z1 * cosI;
+          const o = i * 6 + k * 3;
+          segPos[o] = x1 * cosA + z2 * sinA;
+          segPos[o + 1] = y2;
+          segPos[o + 2] = -x1 * sinA + z2 * cosA;
+        }
+      }
+      updateAaLineSegmentsMesh(m.orbitLine, segPos);
+      m.orbitNormal.set(Math.sin(inc) * Math.sin(asc), Math.cos(inc), Math.sin(inc) * Math.cos(asc));
+      m._orbitLineNodeOffsetDeg = m.nodeOffsetDeg || 0;
+    }
+
     // Posisi lintasan hiperbolik terbuka (e > 1) untuk objek antarbintang:
     // a = |sumbu semi-mayor|, M = anomali rata-rata hiperbolik (e*sinh(H) - H)
     function computeHyperbolicPosition(a, e, incDeg, omegaDeg, M, targetVec, ascNodeDeg = 0) {
@@ -13799,7 +13837,7 @@
       });
     };
     function makePlanetTexKey(type, seed, width, height) {
-      const ver = type === 'neptune' ? 'v13' : (type === 'ceres' ? 'v11' : (type === 'vp113' ? 'v11-vp113-mauve' : (type === 'vesta' ? 'v11-vesta-rheasilvia' : TEX_CACHE_VER)));
+      const ver = type === 'neptune' ? 'v13' : (type === 'ceres' ? 'v11' : (type === 'vp113' ? 'v11-vp113-mauve' : (type === 'vesta' ? 'v11-vesta-rheasilvia' : (type === 'mars' ? 'v11-mars-vm-olympus' : (type === 'mercury' ? 'v11-mercury-caloris' : TEX_CACHE_VER)))));
       return `${ver}|${type}|${seed}|${width}x${height}`;
     }
     async function getCachedPlanetTextureOnly(type, seed, width, height) {
@@ -15350,6 +15388,9 @@
               pivot: mPivot,
               mesh: mMesh,
               omega: mOmega,
+              nodeOffsetDeg: 0,
+              omegaOffsetDeg: 0,
+              orbitLine: mOrbit,
               phase: mData.initialPhase ?? mIdx * 1.45 + 0.3,
               tidallyLocked: isTidallyLocked,
               tidalLock3D: isTidallyLocked && Math.abs(Math.cos(mIncRad)) < 0.5,
@@ -23609,10 +23650,31 @@ transformed = vec3(
         for (let i = 0; i < moonEntities.length; i++) {
           const m = moonEntities[i];
           if (m.data.id === 'moon') {
-            const targetMoonM = earthSunAz + lunarPhaseAngle - THREE.MathUtils.degToRad((m.data.ascNode || 0) + (m.omega || 0));
+            // Node & perigeum Bulan bergerak dari epoch J2000 (rate mean elements Meeus,
+            // °/hari): node regresi periode 18,6 thn, bujur perigeum presesi 8,85 thn.
+            // Frame satelit Bumi = ekliptika (+90 di ascNode), jadi rate-nya langsung nempel.
+            const deltaNodeOffsetDeg = shortestAngleDelta(
+              THREE.MathUtils.degToRad(m.nodeOffsetDeg || 0),
+              THREE.MathUtils.degToRad(-0.0529538 * daysSinceJ2000)
+            ) * 180 / Math.PI;
+            const deltaOmegaOffsetDeg = shortestAngleDelta(
+              THREE.MathUtils.degToRad(m.omegaOffsetDeg || 0),
+              THREE.MathUtils.degToRad(0.1643573 * daysSinceJ2000)
+            ) * 180 / Math.PI;
+            const effAscOmegaDeg = (m.data.ascNode || 0) + (m.nodeOffsetDeg || 0) + deltaNodeOffsetDeg
+              + (m.omega || 0) + (m.omegaOffsetDeg || 0) + deltaOmegaOffsetDeg;
+            const targetMoonM = earthSunAz + lunarPhaseAngle - THREE.MathUtils.degToRad(effAscOmegaDeg);
             const curMoonM = m.phase + state.simTime * m.data.orbitSpeed;
             const deltaMoonM = shortestAngleDelta(curMoonM, targetMoonM);
-            liveSyncTransition.moonItems.push({ entity: m, startPhase: m.phase, deltaPhase: deltaMoonM });
+            liveSyncTransition.moonItems.push({
+              entity: m,
+              startPhase: m.phase,
+              deltaPhase: deltaMoonM,
+              startNodeOffsetDeg: m.nodeOffsetDeg || 0,
+              deltaNodeOffsetDeg,
+              startOmegaOffsetDeg: m.omegaOffsetDeg || 0,
+              deltaOmegaOffsetDeg,
+            });
             break;
           }
         }
@@ -25178,6 +25240,11 @@ transformed = vec3(
         for (let i = 0; i < liveSyncTransition.moonItems.length; i++) {
           const mi = liveSyncTransition.moonItems[i];
           mi.entity.phase = mi.startPhase + mi.deltaPhase * lEase;
+          if (mi.deltaNodeOffsetDeg !== undefined) {
+            mi.entity.nodeOffsetDeg = mi.startNodeOffsetDeg + mi.deltaNodeOffsetDeg * lEase;
+            mi.entity.omegaOffsetDeg = mi.startOmegaOffsetDeg + mi.deltaOmegaOffsetDeg * lEase;
+            updateMoonOrbitElements(mi.entity);
+          }
         }
         for (let i = 0; i < liveSyncTransition.spacecraftItems.length; i++) {
           const si = liveSyncTransition.spacecraftItems[i];
@@ -25897,9 +25964,18 @@ transformed = vec3(
             if (mRealDays) {
               m.phase += ((Math.PI * 2 / (mRealDays * 86400)) * dt) - (effectiveDt * d.orbitSpeed);
             }
+            if (d.id === 'moon') {
+              // Node/perigeum terus bergerak selama LIVE; garis orbit dibangun ulang
+              // hanya kalau gesernya udah > 0,01° biar ga rebuild tiap frame.
+              m.nodeOffsetDeg = (m.nodeOffsetDeg || 0) - 0.0529538 * dt / 86400;
+              m.omegaOffsetDeg = (m.omegaOffsetDeg || 0) + 0.1643573 * dt / 86400;
+              if (Math.abs(m.nodeOffsetDeg - (m._orbitLineNodeOffsetDeg || 0)) > 0.01) {
+                updateMoonOrbitElements(m);
+              }
+            }
           }
           const M = m.phase + state.simTime * d.orbitSpeed;
-          computeOrbitalPosition(d.orbitRadius, d.eccentricity || 0, d.inclination || 0, m.omega, M, m.pivot.position, d.ascNode || 0);
+          computeOrbitalPosition(d.orbitRadius, d.eccentricity || 0, d.inclination || 0, m.omega + (m.omegaOffsetDeg || 0), M, m.pivot.position, (d.ascNode || 0) + (m.nodeOffsetDeg || 0));
           if (m.tidallyLocked) {
             // Kunci belahan muka satelit agar selalu menghadap langsung ke planet/planet katai induk di pusat lokal (0,0,0)
             orientTidallyLockedMoon(m);
@@ -28127,6 +28203,11 @@ transformed = vec3(
           for (let i = 0; i < liveSyncTransition.moonItems.length; i++) {
             const mi = liveSyncTransition.moonItems[i];
             mi.entity.phase = mi.startPhase + mi.deltaPhase;
+            if (mi.deltaNodeOffsetDeg !== undefined) {
+              mi.entity.nodeOffsetDeg = mi.startNodeOffsetDeg + mi.deltaNodeOffsetDeg;
+              mi.entity.omegaOffsetDeg = mi.startOmegaOffsetDeg + mi.deltaOmegaOffsetDeg;
+              updateMoonOrbitElements(mi.entity);
+            }
           }
           for (let i = 0; i < liveSyncTransition.spacecraftItems.length; i++) {
             const si = liveSyncTransition.spacecraftItems[i];
@@ -28218,7 +28299,7 @@ transformed = vec3(
           const m = moonEntities[i];
           const d = m.data;
           const M = m.phase + state.simTime * d.orbitSpeed;
-          computeOrbitalPosition(d.orbitRadius, d.eccentricity || 0, d.inclination || 0, m.omega, M, m.pivot.position, d.ascNode || 0);
+          computeOrbitalPosition(d.orbitRadius, d.eccentricity || 0, d.inclination || 0, m.omega + (m.omegaOffsetDeg || 0), M, m.pivot.position, (d.ascNode || 0) + (m.nodeOffsetDeg || 0));
           if (m.tidallyLocked) {
             orientTidallyLockedMoon(m);
           }
