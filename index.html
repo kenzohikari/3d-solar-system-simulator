@@ -6595,6 +6595,7 @@
         rotationSpeed: 0.28,
         axialTilt: 175.0, poleNode: 95.0, // Vektor momentum sudut λ275° β-85° (Lee dkk 2022), badan tumbling mengelilinginya; poleNode = λ + 180 (frame simulator λ+90)
         initialPhase: 0.514,
+        visualPhaseOffsetDeg: -1.9, // posisi visual aja dimundurin biar flyby 2029 ga masuk bola Bumi visual; fase data/ruler tetap M0 asli
         stats: {
           distance: '0,92 SA (0,75 – 1,10 SA)',
           orbit: '0,89 Tahun Bumi (323,6 Hari)',
@@ -7958,7 +7959,7 @@
         rotationSpeed: 2.15, // Rotasi tercepat di antara benda besar Tata Surya (3,9 jam!)
         axialTilt: 126.356, poleNode: 296.766, // pole = normal bidang orbit Hiʻiaka (node ekliptika 206,766 + 90 frame simulator)
         initialPhase: 4.8,
-        ring: { inner: 1.32, outer: 1.56, type: 'haumea' },
+        ring: { inner: 1.18, outer: 1.38, type: 'haumea' }, // digeser masuk dari 1,32-1,56: Namaka nyebrang bidang cincin di r 1,54, jarak min pusatnya ke annulus sekarang 0,161 > envelope irregular 0,151
         stats: {
           distance: '43,13 SA (6,45 Miliar km)',
           orbit: '283,3 Tahun Bumi',
@@ -8993,7 +8994,7 @@
         orbitRadius: 2.55,
         eccentricity: 0.44,
         inclination: 89.2,
-        omega: -32.0,
+        omega: 12.0, // omega visual dipilih biar MOID lawan BepiColombo 0,39 > jumlah radius model 0,30 (omega -32 MOID-nya 0,08, badan ketemu); bidang polar + periapsis 1,43 tetap
         ascNode: 46.0,
         orbitSpeed: 0.72,
         initialPhase: 2.15,
@@ -10727,7 +10728,7 @@
     const _aaBaseIndices = new Uint16Array([0, 1, 2, 2, 1, 3]);
     const _aaDummyPos = new Float32Array(12);
 
-    function createAaLineMaterial({ color = 0xffffff, opacity = 0.35, lineWidth = 1.05, vertexColors = false } = {}) {
+    function createAaLineMaterial({ color = 0xffffff, opacity = 0.35, lineWidth = 1.05, vertexColors = false, clipCenter = null, clipRadius = 0 } = {}) {
       const mat = new THREE.ShaderMaterial({
         uniforms: {
           uColor: { value: new THREE.Color(color) },
@@ -10735,6 +10736,8 @@
           uLineWidth: { value: lineWidth },
           uResolution: { value: aaLineResolution },
           uPixelScale: aaLinePixelScale,
+          uClipCenter: { value: clipCenter || new THREE.Vector3(1e9, 1e9, 1e9) },
+          uClipRadius: { value: clipRadius },
         },
         vertexShader: `
           attribute float aEndWeight;
@@ -10749,8 +10752,10 @@
           varying float vSigma;
           varying float vMaxLogical;
           varying vec3 vVertColor;
+          varying vec3 vLocalPos;
           void main() {
             vVertColor = ${vertexColors ? 'aSegColor' : 'vec3(1.0)'};
+            vLocalPos = mix(aStart, aEnd, aEndWeight);
             vec4 mvA = modelViewMatrix * vec4(aStart, 1.0);
             vec4 mvB = modelViewMatrix * vec4(aEnd, 1.0);
             float nearZ = -0.05;
@@ -10800,7 +10805,12 @@
           varying float vSigma;
           varying float vMaxLogical;
           varying vec3 vVertColor;
+          varying vec3 vLocalPos;
+          uniform vec3 uClipCenter;
+          uniform float uClipRadius;
           void main() {
+            // Clip bola opsional (garis orbit Apophis di dalam bola visual Bumi)
+            if (uClipRadius > 0.0 && distance(vLocalPos, uClipCenter) < uClipRadius) discard;
             float d = abs(vDistLogical);
             float nd = d / max(vSigma, 0.4);
             float gauss = exp(-2.0 * nd * nd);
@@ -12178,8 +12188,18 @@
     }
 
     // ===== BAGIAN: JS_06_SUB_ORBIT_ATMOSFER =====
-    function createOrbitLine(a, e, incDeg, omegaDeg, colorHex, opacity = 0.28, ascNodeDeg = 0, mirrorZ = false) {
-      const segments = (e > 0.3 || a > 200) ? 360 : 256;
+    // Segmen garis orbit adaptif: target panjang segmen <= 0,5 unit biar lengkungan
+    // tetap mulus pas kamera fokus deket objek (Saturnus a=140 dulu cuma 256 segmen,
+    // satu segmennya 3,44 unit sampe patahannya keliatan). Minimum lama dipertahankan
+    // buat orbit kecil, batas atas mobile lebih rendah buat jaga vertex processing.
+    function orbitLineSegmentCount(a, e) {
+      const minSegments = (e > 0.3 || a > 200) ? 360 : 256;
+      const maxSegments = isMobileDevice ? 2048 : 4096;
+      return Math.min(maxSegments, Math.max(minSegments, Math.ceil((Math.PI * 2 * a) / 0.5)));
+    }
+
+    function createOrbitLine(a, e, incDeg, omegaDeg, colorHex, opacity = 0.28, ascNodeDeg = 0, mirrorZ = false, clipSphere = null) {
+      const segments = orbitLineSegmentCount(a, e);
       const b = a * Math.sqrt(1 - e * e);
       const inc = THREE.MathUtils.degToRad(incDeg || 0);
       const omega = THREE.MathUtils.degToRad(omegaDeg || 0);
@@ -12207,6 +12227,8 @@
         color: colorHex,
         opacity,
         lineWidth: 0.85,
+        clipCenter: clipSphere ? clipSphere.center : null,
+        clipRadius: clipSphere ? clipSphere.radius : 0,
       });
     }
 
@@ -12257,7 +12279,7 @@
       const d = m.data;
       const a = d.orbitRadius;
       const e = d.eccentricity || 0;
-      const segments = (e > 0.3 || a > 200) ? 360 : 256;
+      const segments = orbitLineSegmentCount(a, e);
       if (!m._orbitSegPos || m._orbitSegPos.length !== segments * 6) m._orbitSegPos = new Float32Array(segments * 6);
       const segPos = m._orbitSegPos;
       const b = a * Math.sqrt(1 - e * e);
@@ -12311,9 +12333,9 @@
       return targetVec;
     }
 
-    function createHyperbolicLine(a, e, incDeg, omegaDeg, colorHex, opacity = 0.34, ascNodeDeg = 0, hMax = 2.6) {
+    function createHyperbolicLine(a, e, incDeg, omegaDeg, colorHex, opacity = 0.34, ascNodeDeg = 0, hMax = 2.6, clipSphere = null) {
       const points = [];
-      const segs = 320;
+      const segs = 1024;
       // hMax per objek: ujung garis di r visual ~380 (Borisov/ATLAS) sampe ~527 (Oumuamua), sejauh wilayah Sednoid
       const tmp = new THREE.Vector3();
       for (let i = 0; i <= segs; i++) {
@@ -12322,7 +12344,7 @@
         computeHyperbolicPosition(a, e, incDeg, omegaDeg, M, tmp, ascNodeDeg);
         points.push(tmp.clone());
       }
-      return createAaPolylineMesh(points, { color: colorHex, opacity, lineWidth: 0.95 });
+      return createAaPolylineMesh(points, { color: colorHex, opacity, lineWidth: 0.95, clipCenter: clipSphere ? clipSphere.center : null, clipRadius: clipSphere ? clipSphere.radius : 0 });
     }
 
     // Satu pintu posisi badan helio: elips Kepler biasa atau hiperbolik antarbintang
@@ -13977,7 +13999,27 @@
     const moonEclipseTrackers = []; // Bayangan planet/planet katai induk jatuh ke permukaan satelit
     let mercuryEntity = null;
     let earthEntity = null;
+    let apophisEntity = null;
+    const apophisLineClipCenter = new THREE.Vector3(1e9, 1e9, 1e9); // pusat Bumi lokal, diupdate tiap frame buat clip garis Apophis
     let marsEntity = null;
+    let atlasEntity = null;
+    let enckeEntity = null;
+    let hygieaEntity = null;
+    const atlasLineClipCenter = new THREE.Vector3(1e9, 1e9, 1e9); // pusat Mars, diupdate tiap frame buat clip garis ATLAS
+    const enckeLineClipCenter = new THREE.Vector3(1e9, 1e9, 1e9); // pusat Hygiea, diupdate tiap frame buat clip garis Encke
+    const _sepVec = new THREE.Vector3();
+    // Dorongan radial softplus pola Apophis: jarak visual mover ke anchor ga pernah
+    // di bawah floor, nyambung halus ke jarak asli di atasnya. Zero-alloc (vektor pool).
+    function applyVisualSeparation(mover, anchor, floor, k, range) {
+      if (!mover || !anchor) return;
+      const pos = mover.pivot.position;
+      const dist = pos.distanceTo(anchor.pivot.position);
+      if (dist > 1e-6 && dist < range) {
+        const targetDist = floor + Math.log1p(Math.exp(k * (dist - floor))) / k;
+        _sepVec.copy(pos).sub(anchor.pivot.position).multiplyScalar(targetDist / dist);
+        pos.copy(anchor.pivot.position).add(_sepVec);
+      }
+    }
     let earthBordersGroup = null;
     let earthBordersMat = null;
     let earthAuroraGroup = null;
@@ -14478,7 +14520,7 @@
             // Kurva lintasan hiperbolik keluar dari Tata Surya dalam hingga melampaui posisi wahana
             escapeSideVec = new THREE.Vector3(-escapeDir.z, 0, escapeDir.x).normalize();
             const pts = [];
-            const segs = 180;
+            const segs = 720;
             const baseDist = data.escapeBaseDist || 340;
             const maxR = baseDist + 90;
             for (let s = 0; s <= segs; s++) {
@@ -14506,8 +14548,8 @@
           }
           if (data.trajectoryType === 'bowtie') {
             const pts = [];
-            for (let s = 0; s <= 256; s++) {
-              pts.push(evalBowtieTrajectoryPoint(data, (s / 256) * Math.PI * 2, new THREE.Vector3()));
+            for (let s = 0; s <= 512; s++) {
+              pts.push(evalBowtieTrajectoryPoint(data, (s / 512) * Math.PI * 2, new THREE.Vector3()));
             }
             scOrbitLine = createAaPolylineMesh(pts, {
               color: data.color,
@@ -15271,8 +15313,8 @@
           : new THREE.Color(data.color).getHex();
         const orbitOpacity = data.isComet ? 0.28 : (data.isAsteroid ? 0.28 : (data.isDwarf ? 0.34 : 0.38));
         const orbitLine = data.isInterstellar
-          ? createHyperbolicLine(data.orbitRadius, data.eccentricity, data.inclination, data.omega, orbitColor, 0.38, data.ascNode || 0, data.hyperbolicHMax || 2.6)
-          : createOrbitLine(data.orbitRadius, data.eccentricity, data.inclination, data.omega, orbitColor, orbitOpacity, data.ascNode || 0);
+          ? createHyperbolicLine(data.orbitRadius, data.eccentricity, data.inclination, data.omega, orbitColor, 0.38, data.ascNode || 0, data.hyperbolicHMax || 2.6, data.id === 'atlas' ? { center: atlasLineClipCenter, radius: 0.98 } : null)
+          : createOrbitLine(data.orbitRadius, data.eccentricity, data.inclination, data.omega, orbitColor, orbitOpacity, data.ascNode || 0, false, data.id === 'apophis' ? { center: apophisLineClipCenter, radius: 1.38 } : (data.id === 'comet_encke' ? { center: enckeLineClipCenter, radius: 0.42 } : null));
         solarSystemGroup.add(orbitLine);
 
         let cometEntityObj = null;
@@ -15378,7 +15420,11 @@
         if (cometEntityObj) cometEntityObj.planetEntity = entity;
         if (data.id === 'mercury') mercuryEntity = entity;
         if (data.id === 'earth') earthEntity = entity;
+        if (data.id === 'apophis') apophisEntity = entity;
         if (data.id === 'mars') marsEntity = entity;
+        if (data.id === 'atlas') atlasEntity = entity;
+        if (data.id === 'comet_encke') enckeEntity = entity;
+        if (data.id === 'hygiea') hygieaEntity = entity;
         if (data.id === 'jupiter') jupiterEntity = entity;
         if (data.id === 'saturn') saturnEntity = entity;
         if (data.id === 'pluto') plutoEntity = entity;
@@ -17889,7 +17935,7 @@ transformed = vec3(
 
       // Lintasan Orbit Galaktik Tata Surya (230 Juta Tahun + 4 Gelombang Osilasi Vertikal Kontinu)
       const orbitPts = [];
-      const segs = 320;
+      const segs = orbitLineSegmentCount(GALAXY_SUN_ORBIT_R, 0);
       for (let i = 0; i <= segs; i++) {
         const ang = (i / segs) * Math.PI * 2;
         const ox = Math.cos(ang) * GALAXY_SUN_ORBIT_R;
@@ -23934,7 +23980,7 @@ transformed = vec3(
       psyche:         { M0: 290.500,  rate: 0.1971700 },
       hygiea:         { M0: 152.200,  rate: 0.1770000 },
       bennu:          { M0: 101.700,  rate: 0.8244600 },
-      apophis:        { M0: 233.679,  rate: 1.1124845 },
+      apophis:        { M0: 233.679,  rate: 1.1124845 }, // fase asli buat ruler; posisi visual dimundurin 1,9° lewat visualPhaseOffsetDeg di data Apophis
       didymos:        { M0:  62.000,  rate: 0.4680000 },
       chariklo:       { M0:  14.300,  rate: 0.0156600 },
       chiron:         { M0:  28.724,  rate: 0.0194703 },
@@ -26147,14 +26193,14 @@ transformed = vec3(
             p.visualScaleGroup.scale.setScalar(nextSc);
           }
         } else if (lineupExit.active && lineupExit.startPos.has(d.id)) {
-          const M = p.phase + state.planetSimTime * d.orbitSpeed;
+          const M = p.phase + state.planetSimTime * d.orbitSpeed + THREE.MathUtils.degToRad(d.visualPhaseOffsetDeg || 0); // offset visual aja (Apophis), fase data/ruler ga ikut geser
           setBodyOrbitalPosition(d, M, _lineupOrbTarget);
           p.pivot.position.lerpVectors(lineupExit.startPos.get(d.id), _lineupOrbTarget, lineupExitEase);
           const s0 = Math.max(0.01, lineupExit.startScale.get(d.id) || state.bodyScale);
           const s1 = Math.max(0.01, state.bodyScale);
           p.visualScaleGroup.scale.setScalar(s0 * Math.pow(s1 / s0, lineupExitEase));
         } else {
-          const M = p.phase + state.planetSimTime * d.orbitSpeed;
+          const M = p.phase + state.planetSimTime * d.orbitSpeed + THREE.MathUtils.degToRad(d.visualPhaseOffsetDeg || 0); // offset visual aja (Apophis), fase data/ruler ga ikut geser
           setBodyOrbitalPosition(d, M, p.pivot.position);
         }
 
@@ -26183,6 +26229,40 @@ transformed = vec3(
             globalEarthCloudDeltaUniform.value = p.cloudMesh.rotation.y - p.mesh.rotation.y;
           }
         }
+      }
+
+      // Flyby visual Apophis: radius Bumi visual 1,26 unit itu 740x aslinya, jadi
+      // lintasan asli 2029 (jarak model minimum 0,74 unit) masuk ke dalam bola Bumi.
+      // Fase visualnya dimundurin 1,9° (visualPhaseOffsetDeg, M0/ruler tetap fase asli),
+      // jadi Bumi udah lewat pas
+      // Apophis nyebrang: jarak minimum visual 1,83 unit di akhir Apr 2029 dan badan
+      // tetap nempel garis orbit. Softplus di bawah cuma pengaman buat geometri lain
+      // (non-LIVE / fast-forward jauh), minimum efektif 1,60 unit; di flyby 2029
+      // dorongannya cuma ~0,04 unit. Pusat clip garis orbitnya ngikutin Bumi.
+      if (earthEntity && apophisEntity) {
+        apophisLineClipCenter.copy(earthEntity.pivot.position);
+        if (!state.lineupMode && !lineupExit.active) {
+          const apoPos = apophisEntity.pivot.position;
+          const apoDist = apoPos.distanceTo(earthEntity.pivot.position);
+          if (apoDist > 1e-6 && apoDist < 4.0) {
+            const targetDist = 1.60 + Math.log1p(Math.exp(6.0 * (apoDist - 1.60))) / 6.0;
+            tempVec.copy(apoPos).sub(earthEntity.pivot.position).multiplyScalar(targetDist / apoDist);
+            apoPos.copy(earthEntity.pivot.position).add(tempVec);
+          }
+        }
+      }
+
+      // Overlap visual ATLAS-Mars & Encke-Hygiea: MOID lintasan ATLAS ke orbit Mars
+      // 0,23 dan Encke ke Hygiea 0,31, dua-duanya jauh di bawah jumlah radius visual
+      // (1,39 dan 0,81), jadi pas fasenya pas badannya nembus. Elemen orbitnya data
+      // asli, ga digeser; posisi visualnya didorong softplus pola Apophis (lantai
+      // 1,50 dan 0,90 kali bodyScale) dan garis orbitnya di-clip bola di sekitar
+      // Mars (0,98) / Hygiea (0,42). Pusat clip ngikutin badan anchor tiap frame.
+      if (marsEntity) atlasLineClipCenter.copy(marsEntity.pivot.position);
+      if (hygieaEntity) enckeLineClipCenter.copy(hygieaEntity.pivot.position);
+      if (!state.lineupMode && !lineupExit.active) {
+        applyVisualSeparation(atlasEntity, marsEntity, 1.50 * state.bodyScale, 6.0, 3.2 * state.bodyScale);
+        applyVisualSeparation(enckeEntity, hygieaEntity, 0.90 * state.bodyScale, 8.0, 2.0 * state.bodyScale);
       }
 
       // 2A. LOD Adaptif khusus Bumi (Awan 3D + Siklon Tropis Musiman Terkunci Samudra, Aurora Kutub & Batas Negara Vektor)
@@ -28783,10 +28863,14 @@ transformed = vec3(
         for (let i = 0; i < planetEntities.length; i++) {
           const p = planetEntities[i];
           const d = p.data;
-          const M = p.phase + state.planetSimTime * d.orbitSpeed;
+          const M = p.phase + state.planetSimTime * d.orbitSpeed + THREE.MathUtils.degToRad(d.visualPhaseOffsetDeg || 0); // offset visual aja (Apophis), fase data/ruler ga ikut geser
           setBodyOrbitalPosition(d, M, p.pivot.position);
           p.pivot.updateMatrixWorld();
         }
+        if (marsEntity) atlasLineClipCenter.copy(marsEntity.pivot.position);
+        if (hygieaEntity) enckeLineClipCenter.copy(hygieaEntity.pivot.position);
+        applyVisualSeparation(atlasEntity, marsEntity, 1.50 * state.bodyScale, 6.0, 3.2 * state.bodyScale);
+        applyVisualSeparation(enckeEntity, hygieaEntity, 0.90 * state.bodyScale, 8.0, 2.0 * state.bodyScale);
         for (let i = 0; i < moonEntities.length; i++) {
           const m = moonEntities[i];
           const d = m.data;
