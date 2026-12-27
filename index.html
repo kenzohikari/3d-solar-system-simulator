@@ -13307,6 +13307,7 @@
         mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
         mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
         parent.add(mesh);
+        return mesh;
       };
 
       const addDishAssembly = (parent, { z = 0.06, radius = 0.24, depth = 0.09, feedZ = 0.17, feedR = 0.028, feedMat = M.aluminum, addMga = false } = {}) => {
@@ -13411,9 +13412,13 @@
         }
         // Detail L1: trim tepi perimeter + cap gelap di sudut samping dan ekor.
         // Pola kapton L1 dipertahankan; bidang pucat dan garis di referensi itu bias reflektif, bukan struktur fisik.
+        // Trim material clone sendiri buat LOD fade: dari jauh tebalnya di bawah 1px jadi titik putih putus-putus.
+        const trimMat = clampMaterialHdrBelowBloom(M.aluminum.clone(), 1.06, true);
+        trimMat.transparent = true;
+        const trimMeshes = [];
         [-1, 1].forEach((side) => {
-          addStrut(root, 0, 0.56, 0.110, side * 0.31, 0.04, 0.056, 0.0022, M.aluminum, 0.0022);
-          addStrut(root, side * 0.31, 0.04, 0.056, 0, -0.44, 0.030, 0.0022, M.aluminum, 0.0022);
+          trimMeshes.push(addStrut(root, 0, 0.56, 0.110, side * 0.31, 0.04, 0.056, 0.0022, trimMat, 0.0022));
+          trimMeshes.push(addStrut(root, side * 0.31, 0.04, 0.056, 0, -0.44, 0.030, 0.0022, trimMat, 0.0022));
           const sideCap = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.032, 0.012), M.metalDark);
           sideCap.position.set(side * 0.31, 0.04, 0.056);
           root.add(sideCap);
@@ -13421,6 +13426,7 @@
         const tailCap = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.03, 0.012), M.metalDark);
         tailCap.position.set(0, -0.44, 0.030);
         root.add(tailCap);
+        root.userData.jwstTrimLod = { mat: trimMat, meshes: trimMeshes };
         // 4 tiang pemisah perisai (spreader bars) ngikutin permukaan bengkok lapis hangat ke lapis dingin
         [
           [0, 0.51, 0.106, 0, 0.46, 0.054],
@@ -27710,6 +27716,19 @@ transformed = vec3(
           // Juno bersifat spin-stabilized (~2 RPM) pada poros sumbu parabola/panel suryanya
           if (d.spacecraftType === 'juno' && sc.model) {
             sc.model.rotation.z = state.simTime * 1.6;
+          }
+          // LOD trim sunshield JWST: fade dari ukuran perisai di layar (CSS px), bukan jarak mentah.
+          // Perisai di bawah 130px trim-nya sub-piksel dan pecah jadi titik; di atas 260px tampil penuh.
+          if (d.spacecraftType === 'jwst' && sc.model && sc.model.userData.jwstTrimLod) {
+            const trimLod = sc.model.userData.jwstTrimLod;
+            sc.model.getWorldScale(projVec);
+            sc.pivot.getWorldPosition(tempVec);
+            const trimCamDist = Math.max(0.001, camera.position.distanceTo(tempVec));
+            const shieldPx = projVec.x / (2 * trimCamDist * Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5)) * renderer.domElement.clientHeight;
+            const trimAlpha = THREE.MathUtils.smoothstep(shieldPx, 130, 260);
+            trimLod.mat.opacity = trimAlpha;
+            trimLod.mat.depthWrite = trimAlpha > 0.98;
+            for (let t = 0; t < trimLod.meshes.length; t++) trimLod.meshes[t].visible = trimAlpha > 0.02;
           }
         }
       }
