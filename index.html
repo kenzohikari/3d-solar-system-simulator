@@ -898,7 +898,7 @@
       .glass-btn:hover, .glass-pill:hover, .cat-tab:hover,
       .mode-btn:hover, .cam-view-btn:hover,
       #top-hud button:hover,
-      #bottom-hud button:not(.layer-toggle):not(.switch-toggle):not(.ios-switch-row):hover,
+      #bottom-hud button:not(.layer-toggle):not(.switch-toggle):not(.ios-switch-row):not(.event-jump-btn):hover,
       #left-control-panel button:not(.layer-toggle):not(.switch-toggle):not(.ios-switch-row):hover,
       #telemetry-drawer button:hover, #quick-rec-panel button:not(.ios-switch-row):hover, #help-modal button:hover,
       #btn-restore-hud:hover, #btn-floating-stop:hover {
@@ -906,7 +906,7 @@
       }
       .layer-toggle:hover,
       .switch-toggle:hover,
-      .ios-switch-row:hover {
+      .ios-switch-row:hover, .event-jump-btn:hover {
         transform: none;
         background: rgba(255, 255, 255, 0.08) !important;
         border-color: rgba(var(--aura-border-rgb), 0.18) !important;
@@ -1324,6 +1324,7 @@
     #mode-tilt-badge,
     #speed-value,
     #scale-value,
+    #lens-value,
     #helical-speed-value,
     #helical-width-value {
       color: rgb(var(--aura-ink-rgb)) !important;
@@ -2209,7 +2210,7 @@
     }
     html[data-theme="light"] .layer-toggle,
     html[data-theme="light"] .switch-toggle,
-    html[data-theme="light"] .ios-switch-row {
+    html[data-theme="light"] .ios-switch-row, html[data-theme="light"] .event-jump-btn {
       background: rgba(255, 255, 255, 0.56) !important;
       border-color: rgba(15, 23, 42, 0.12) !important;
       color: #0f172a !important;
@@ -2220,7 +2221,7 @@
       background: rgba(255, 255, 255, 0.78) !important;
       border-color: rgba(var(--aura-light-ink-rgb), 0.26) !important;
     }
-    html[data-theme="light"] :is(.layer-toggle, .switch-toggle, .ios-switch-row):hover {
+    html[data-theme="light"] :is(.layer-toggle, .switch-toggle, .ios-switch-row, .event-jump-btn):hover {
       background: rgba(255, 255, 255, 0.88) !important;
       border-color: rgba(var(--aura-light-ink-rgb), 0.34) !important;
     }
@@ -3608,7 +3609,7 @@
               </div>
             </div>
 
-            <div id="ctrl-sheet-scroll" class="sm:pl-3 sm:pr-2 sm:pb-3 pt-1 sm:pt-1.5 sm:overflow-y-auto thin-scrollbar sm:h-[min(40dvh,310px)]">
+            <div id="ctrl-sheet-scroll" class="sm:pl-3 sm:pr-2 sm:pb-3 pt-1 sm:pt-1.5 sm:overflow-y-auto overscroll-contain thin-scrollbar sm:h-[min(40dvh,310px)]">
             <!-- PANE 1: Mode, Waktu & Skala -->
             <div id="ctrl-pane-sim" class="space-y-2.5">
               <!-- Sakelar Mode Simulasi (Heliosentris / Heliks Galaktik / Peta Bima Sakti) -->
@@ -3687,6 +3688,27 @@
                   </button>
                   <input id="speed-slider" type="range" min="-40" max="40" step="0.5" value="0" class="space-slider flex-1" />
                 </div>
+              </div>
+
+              <!-- Lompat ke Event: tombol sendiri di pane waktu, daftarnya expand inline -->
+              <div class="space-y-1.5">
+                <button
+                  id="btn-event-jump"
+                  type="button"
+                  aria-expanded="false"
+                  class="ios-switch-row w-full font-medium flex items-center justify-between gap-2 cursor-pointer"
+                >
+                  <span class="flex items-center gap-2 min-w-0">
+                    <svg class="w-3.5 h-3.5 aura-ink shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span id="event-jump-label" class="truncate">Lompat ke Event</span>
+                  </span>
+                  <svg id="event-jump-chevron" class="w-3.5 h-3.5 shrink-0 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="event-jump-list" class="hidden space-y-1"></div>
               </div>
 
               <!-- Slider Skala Ukuran Benda Langit -->
@@ -3818,6 +3840,23 @@
                     <span></span>
                   </button>
                 </div>
+              </div>
+
+              <!-- Slider Lensa Kamera (FOV setara full-frame, jarak kamera ikut kompensasi) -->
+              <div id="lens-control-row" class="space-y-1.5 pt-2 border-t border-white/[0.08]">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="lens-label" class="text-slate-400">Lensa Kamera</span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="lens-value" class="font-mono font-semibold aura-ink">28mm</span>
+                    <button
+                      id="btn-reset-lens"
+                      type="button"
+                      title="Reset Lensa Kamera ke 28mm"
+                      class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-transparent text-[10px] font-mono font-semibold text-slate-300 opacity-50 cursor-pointer"
+                    >Reset</button>
+                  </div>
+                </div>
+                <input id="lens-slider" type="range" min="24" max="85" step="1" value="28" class="space-slider w-full" />
               </div>
 
               <!-- Toggle Ultra SSAA (khusus Desktop) -->
@@ -10320,6 +10359,9 @@
         resetSpeedTitle: 'Reset Kecepatan Waktu ke 0.0x',
         playPauseTitle: 'Jeda / Putar Simulasi (Spasi)',
         bodyScaleLbl: 'Skala Ukuran Objek',
+        lensLbl: 'Lensa Kamera',
+        eventJumpLbl: 'Lompat ke Event',
+        resetLensTitle: 'Reset Lensa Kamera ke 28mm',
         layersHeader: 'Lapisan Orbit & Populasi',
         layersHelicalHeader: 'Lapisan Heliks',
         layersGalaxyHeader: 'Lapisan Galaksi',
@@ -10601,6 +10643,9 @@
         resetSpeedTitle: 'Reset Time Speed to 0.0x',
         playPauseTitle: 'Pause / Play Simulation (Space)',
         bodyScaleLbl: 'Object Scale',
+        lensLbl: 'Camera Lens',
+        eventJumpLbl: 'Jump to Event',
+        resetLensTitle: 'Reset Camera Lens to 28mm',
         layersHeader: 'Orbit & Population Layers',
         layersHelicalHeader: 'Helix Layers',
         layersGalaxyHeader: 'Galaxy Layers',
@@ -10821,6 +10866,7 @@
       timeScale: 0.0,
       customDaysPerSec: null,
       bodyScale: 1.0,
+      lensMm: 28, // lensa setara full-frame; 28mm = FOV vertikal 46,4 derajat (default lama 46)
       simTime: 18.5,
       planetSimTime: 18.5,
       elapsedEarthYears: 0,
@@ -10860,7 +10906,20 @@
     const solarSystemGroup = new THREE.Group();
     scene.add(solarSystemGroup);
 
-    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.6, 6500);
+    // Lensa kamera setara full-frame (tinggi sensor 24mm): FOV vertikal = 2*atan(12/f).
+    // Jarak framing diskala lensDistScale() = f/28 biar ukuran subjek di layar tetap,
+    // yang berubah cuma kompresi perspektifnya (dolly zoom), bukan zoom crop.
+    const DEFAULT_LENS_MM = 28;
+    function lensFovDeg(mm) {
+      return THREE.MathUtils.radToDeg(2 * Math.atan(12 / Math.max(1, mm)));
+    }
+    function lensDistScale() {
+      return state.lensMm / DEFAULT_LENS_MM;
+    }
+    function lensMaxDistance(base) {
+      return base * Math.max(1, lensDistScale());
+    }
+    const camera = new THREE.PerspectiveCamera(lensFovDeg(state.lensMm), window.innerWidth / window.innerHeight, 0.6, 6500);
     camera.position.set(0, 185, 360);
 
     // Deteksi perangkat mobile yang akurat (termasuk mode "Desktop Site" di HP) TANPA salah mendeteksi laptop/PC layar sentuh
@@ -10900,9 +10959,9 @@
     renderer.toneMappingExposure = 1.08;
     container.appendChild(renderer.domElement);
 
-    // Post-Processing: MSAA RenderTarget 4x di Desktop Chromium saat SSAA OFF (ringan & halus), otomatis 0x saat Ultra SSAA 2x aktif
+    // Post-Processing: MSAA RenderTarget 4x desktop / 2x mobile Chromium (termasuk mobile desktop site) saat SSAA OFF, otomatis 0x saat Ultra SSAA 2x aktif
     const maxHwSamples = renderer.capabilities.maxSamples || 4;
-    const msaaSamples = (renderer.capabilities.isWebGL2 && !isFirefox && !isMobileDesktopSite)
+    const msaaSamples = (renderer.capabilities.isWebGL2 && !isFirefox)
       ? Math.min(isMobileDevice ? 2 : 4, maxHwSamples)
       : 0;
     const composerTarget = new THREE.WebGLRenderTarget(
@@ -11187,7 +11246,37 @@
     controls.panSpeed = 0.85;
     controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
     controls.minDistance = 0.22;
-    controls.maxDistance = 1850;
+    controls.maxDistance = lensMaxDistance(1850);
+
+    // Ganti lensa: FOV berubah, kamera dolly masuk/keluar sebanding rasio focal
+    // biar subjek tetap seukuran di layar. Kompensasi diklem ke min/maxDistance
+    // aktif, jadi di ujung tele overview galaksi subjek bisa sedikit membesar.
+    const _lensOffset = new THREE.Vector3();
+    function setLensMm(mm, compensate = true) {
+      const next = Math.round(THREE.MathUtils.clamp(mm, 24, 85));
+      if (next === state.lensMm) return;
+      const ratio = next / state.lensMm;
+      // Basis maxDistance mode aktif (1850/2200/2400/3400) dipulihkan dari
+      // skala lensa lama, biar batas lineup/konstelasi ga ketimpa basis overview
+      const maxBase = controls.maxDistance / Math.max(1, state.lensMm / DEFAULT_LENS_MM);
+      state.lensMm = next;
+      camera.fov = lensFovDeg(next);
+      camera.updateProjectionMatrix();
+      controls.maxDistance = lensMaxDistance(maxBase);
+      if (compensate) {
+        _lensOffset.subVectors(camera.position, controls.target);
+        const len = _lensOffset.length();
+        if (len > 1e-6) {
+          const nextLen = THREE.MathUtils.clamp(len * ratio, controls.minDistance, controls.maxDistance);
+          camera.position.copy(controls.target).addScaledVector(_lensOffset, nextLen / len);
+        }
+        // Transisi fokus yang lagi jalan: offset tujuannya relatif ke target, ikut diskala
+        if (typeof cameraTransition !== 'undefined' && cameraTransition.active && !state.isOverview) {
+          cameraTransition.desiredOffset.multiplyScalar(ratio);
+        }
+      }
+      if (typeof requestRenderFrames === 'function') requestRenderFrames(30);
+    }
 
     // Pencahayaan Tata Surya Realistis & Ringan (kontras siang-malam tajam & terminator sinematik)
     const globalSunPosUniform = { value: new THREE.Vector3(0, 0, 0) };
@@ -18940,7 +19029,7 @@ transformed = vec3(
       const desiredTarget = entry.centroid.clone().applyQuaternion(targetConstQuat);
       const desiredCamPos = desiredTarget.clone().addScaledVector(dir, -viewDist);
       controls.minDistance = 260;
-      controls.maxDistance = 2200;
+      controls.maxDistance = lensMaxDistance(2200);
 
       cameraTransition.active = true;
       cameraTransition._modeSyncId = 0;
@@ -18972,7 +19061,7 @@ transformed = vec3(
       if (activeConstellationLines) activeConstellationLines.visible = false;
       constellationLabels.forEach((c) => c.el.classList.remove('is-selected'));
       hideConstellationNavBar();
-      controls.maxDistance = state.mode === 'galaxy' ? 3400 : 1850;
+      controls.maxDistance = lensMaxDistance(state.mode === 'galaxy' ? 3400 : 1850);
       if (typeof syncRulerButtonsVisibility === 'function') syncRulerButtonsVisibility();
       syncHudAuraForContext();
       if (doResetView) {
@@ -19220,14 +19309,14 @@ transformed = vec3(
         const didyT = (Math.log(didyAspect) - Math.log(didyA0)) / (Math.log(didyA1) - Math.log(didyA0));
         const didyDist = Math.min(17.0, Math.max(5.0,
           Math.exp(Math.log(didyD0) + didyT * (Math.log(didyD1) - Math.log(didyD0)))));
-        return didyDist * effectiveScale;
+        return didyDist * effectiveScale * lensDistScale();
       }
       // Jarak dasar proporsional (~40-45% tinggi layar di landscape) dan otomatis mundur
       // di layar portrait (HP) agar objek tidak meluber/terpotong di sisi kiri-kanan
       const aspectComp = camera.aspect < 1.0 ? 1.0 / Math.max(camera.aspect, 0.50) : 1.0;
       const baseMult = item.data.isSun ? 4.4 : (item.data.ring ? 4.6 : 5.4);
       const minFocusFloor = item.data.isSpacecraft ? 0.65 : 1.35;
-      return Math.max(r * baseMult * aspectComp, minFocusFloor);
+      return Math.max(r * baseMult * aspectComp, minFocusFloor) * lensDistScale();
     }
 
     function applyCameraViewPreset(viewType) {
@@ -19250,7 +19339,7 @@ transformed = vec3(
         if (!gItem) return;
         gItem.getWorldPos(currTargetWorldPos);
         setCameraNearPlane(DEFAULT_CAMERA_NEAR);
-        const offset = computeCameraViewOffset(viewType, currTargetWorldPos, gItem.focusDist || 320, {
+        const offset = computeCameraViewOffset(viewType, currTargetWorldPos, (gItem.focusDist || 320) * lensDistScale(), {
           isGalaxy: true,
           isOrion: state.selectedGalaxyId === 'orion_spur',
         });
@@ -19362,7 +19451,7 @@ transformed = vec3(
       galaxyLabels.forEach((g) => g.el.classList.toggle('is-selected', g.id === 'orion_spur'));
 
       state.cameraView = 'chase';
-      const offset = computeCameraViewOffset('chase', solarSystemGroup.position, 210, { isGalaxy: true, isOrion: true });
+      const offset = computeCameraViewOffset('chase', solarSystemGroup.position, 210 * lensDistScale(), { isGalaxy: true, isOrion: true });
 
       controls.minDistance = 12;
       setCameraNearPlane(DEFAULT_CAMERA_NEAR);
@@ -19424,7 +19513,7 @@ transformed = vec3(
       galaxyLabels.forEach((g) => g.el.classList.toggle('is-selected', g.id === id));
 
       item.getWorldPos(currTargetWorldPos);
-      const dist = item.focusDist || 320;
+      const dist = (item.focusDist || 320) * lensDistScale();
       state.cameraView = 'cinematic';
       const offset = computeCameraViewOffset('cinematic', currTargetWorldPos, dist, { isGalaxy: true });
 
@@ -19826,7 +19915,7 @@ transformed = vec3(
         controls.touches.ONE = null;
         controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
         controls.minDistance = 0.16;
-        controls.maxDistance = 2400;
+        controls.maxDistance = lensMaxDistance(2400);
         renderer.domElement.style.cursor = 'grab';
       } else {
         lineupDrag.active = false;
@@ -19837,7 +19926,7 @@ transformed = vec3(
         controls.enableRotate = true;
         controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
         controls.minDistance = 4.0;
-        controls.maxDistance = state.mode === 'galaxy' ? 3400 : 1850;
+        controls.maxDistance = lensMaxDistance(state.mode === 'galaxy' ? 3400 : 1850);
         if (typeof setFreeCamMode === 'function') setFreeCamMode(state.freeCam);
         if (typeof syncTempModifierPan === 'function') syncTempModifierPan();
         if (!state.freeCam) renderer.domElement.style.cursor = '';
@@ -19945,14 +20034,14 @@ transformed = vec3(
           const planetSpan = Math.max(95, lastRight - sunRight);
           targetX = sunRight + planetSpan * 0.34;
           const desiredHalfW = planetSpan * 0.62;
-          camDist = THREE.MathUtils.clamp(desiredHalfW / Math.max(0.28, hFovTan), 135, 620);
+          camDist = THREE.MathUtils.clamp(desiredHalfW / Math.max(0.28, hFovTan), 135 * lensDistScale(), 620 * lensDistScale());
         } else {
           const sunLeft = sunEntry.x - sunEntry.targetR;
           const firstLeft = entries[0].x - entries[0].envX;
           const planetSpan = Math.max(95, sunLeft - firstLeft);
           targetX = sunLeft - planetSpan * 0.34;
           const desiredHalfW = planetSpan * 0.62;
-          camDist = THREE.MathUtils.clamp(desiredHalfW / Math.max(0.28, hFovTan), 135, 620);
+          camDist = THREE.MathUtils.clamp(desiredHalfW / Math.max(0.28, hFovTan), 135 * lensDistScale(), 620 * lensDistScale());
         }
       } else {
         const firstLeft = entries[0].x - entries[0].envX;
@@ -19962,7 +20051,7 @@ transformed = vec3(
         const maxEnvY = entries.reduce((acc, e) => Math.max(acc, e.envY), 10);
         const distW = halfW / Math.max(0.28, hFovTan);
         const distH = (maxEnvY * 1.95) / Math.max(0.25, Math.tan(vFovRad * 0.5));
-        camDist = THREE.MathUtils.clamp(Math.max(distW, distH), 24, 900);
+        camDist = THREE.MathUtils.clamp(Math.max(distW, distH), 24 * lensDistScale(), 900 * lensDistScale());
       }
 
       lineupDrag.velX = 0;
@@ -20019,7 +20108,7 @@ transformed = vec3(
       lineupDrag.velX = 0;
 
       const aspectComp = camera.aspect < 1.0 ? Math.min(1.65, 1.0 / Math.max(camera.aspect, 0.55)) : 1.0;
-      const labelSafeRatio = window.innerWidth >= 640 ? Math.min(4.8, Math.max(3.55, 2.356 / Math.max(0.28, 1 - 362 / Math.max(620, window.innerHeight)))) : 3.55; const dist = Math.max(entry.envX * 2.65, entry.targetR * 3.55, entry.envY <= entry.targetR * 1.01 ? entry.targetR * labelSafeRatio : 0, 0.44) * aspectComp; // Framing fokus objek non-cincin disesuaikan tinggi viewport agar label tidak nempel limb
+      const labelSafeRatio = window.innerWidth >= 640 ? Math.min(4.8, Math.max(3.55, 2.356 / Math.max(0.28, 1 - 362 / Math.max(620, window.innerHeight)))) : 3.55; const dist = Math.max(entry.envX * 2.65, entry.targetR * 3.55, entry.envY <= entry.targetR * 1.01 ? entry.targetR * labelSafeRatio : 0, 0.44) * aspectComp * lensDistScale(); // Framing fokus objek non-cincin disesuaikan tinggi viewport agar label tidak nempel limb
       const curDist = Math.max(0.2, camera.position.distanceTo(controls.target));
       const scaleJump = Math.max(curDist / dist, dist / curDist);
       const arcExtra = computeLineupArcClearance(controls.target.x, curDist, entry.x, dist);
@@ -20482,7 +20571,7 @@ transformed = vec3(
         layersHelicalGroup.classList.add('hidden');
         layersGalaxyGroup.classList.add('hidden');
         document.getElementById('ctrl-pane-layers')?.setAttribute('data-mode', 'heliocentric');
-        controls.maxDistance = 1850;
+        controls.maxDistance = lensMaxDistance(1850);
         galaxyLabels.forEach((g) => (g.el.style.display = 'none'));
 
         if (!keepFocusItem) {
@@ -20493,7 +20582,7 @@ transformed = vec3(
           cameraTransition.duration = modeTransition.duration;
           cameraTransition.startCamPos.copy(camera.position);
           cameraTransition.startTarget.copy(controls.target);
-          cameraTransition.desiredOffset.set(0, 225, 430);
+          cameraTransition.desiredOffset.set(0, 225 * lensDistScale(), 430 * lensDistScale());
 
           const sunReg = registry.get('sun');
           if (sunReg) scheduleTelemetryDrawerUpdate(sunReg);
@@ -20507,7 +20596,7 @@ transformed = vec3(
         layersHelicalGroup.classList.remove('hidden');
         layersGalaxyGroup.classList.add('hidden');
         document.getElementById('ctrl-pane-layers')?.setAttribute('data-mode', 'helical');
-        controls.maxDistance = 1850;
+        controls.maxDistance = lensMaxDistance(1850);
         galaxyLabels.forEach((g) => (g.el.style.display = 'none'));
 
         prevBobY = getGalacticBobbingY(state.simTime);
@@ -20519,7 +20608,7 @@ transformed = vec3(
           cameraTransition.duration = modeTransition.duration;
           cameraTransition.startCamPos.copy(camera.position);
           cameraTransition.startTarget.copy(controls.target);
-          cameraTransition.desiredOffset.set(285, 125, 185);
+          cameraTransition.desiredOffset.set(285 * lensDistScale(), 125 * lensDistScale(), 185 * lensDistScale());
 
           const sunReg = registry.get('sun');
           if (sunReg) scheduleTelemetryDrawerUpdate(sunReg);
@@ -20536,14 +20625,14 @@ transformed = vec3(
         labelElements.forEach((lbl) => { lbl.el.style.display = 'none'; lbl._vis = false; });
 
         controls.minDistance = 12;
-        controls.maxDistance = 3400;
+        controls.maxDistance = lensMaxDistance(3400);
 
         cameraTransition.active = true;
         cameraTransition.progress = 0;
         cameraTransition.duration = modeTransition.duration;
         cameraTransition.startCamPos.copy(camera.position);
         cameraTransition.startTarget.copy(controls.target);
-        cameraTransition.desiredOffset.set(-696, 720, 953);
+        cameraTransition.desiredOffset.set(-696 * lensDistScale(), 720 * lensDistScale(), 953 * lensDistScale());
 
         scheduleTelemetryDrawerUpdate(MILKY_WAY_TELEMETRY);
       }
@@ -20769,7 +20858,7 @@ transformed = vec3(
         cameraTransition.duration = 1.45;
         cameraTransition.startCamPos.copy(camera.position);
         cameraTransition.startTarget.copy(controls.target);
-        cameraTransition.desiredOffset.set(-696, 720, 953);
+        cameraTransition.desiredOffset.set(-696 * lensDistScale(), 720 * lensDistScale(), 953 * lensDistScale());
         updateTelemetryDrawer(MILKY_WAY_TELEMETRY);
         if (isRecording) syncAllOrbitLinesVisibility();
         syncHudAuraForContext();
@@ -20792,9 +20881,9 @@ transformed = vec3(
       cameraTransition.startCamPos.copy(camera.position);
       cameraTransition.startTarget.copy(controls.target);
       if (state.mode === 'helical') {
-        cameraTransition.desiredOffset.set(285, 125, 185);
+        cameraTransition.desiredOffset.set(285 * lensDistScale(), 125 * lensDistScale(), 185 * lensDistScale());
       } else {
-        cameraTransition.desiredOffset.set(0, 225, 430);
+        cameraTransition.desiredOffset.set(0, 225 * lensDistScale(), 430 * lensDistScale());
       }
 
       const sunItem = registry.get('sun');
@@ -21735,6 +21824,17 @@ transformed = vec3(
     const speedValue = document.getElementById('speed-value');
     const scaleSlider = document.getElementById('scale-slider');
     const scaleValue = document.getElementById('scale-value');
+    const lensSlider = document.getElementById('lens-slider');
+    const lensValue = document.getElementById('lens-value');
+    const btnResetLens = document.getElementById('btn-reset-lens');
+    function syncLensUI() {
+      if (lensSlider) {
+        lensSlider.value = String(state.lensMm);
+        syncSliderFill(lensSlider);
+      }
+      if (lensValue) lensValue.textContent = `${state.lensMm}mm`;
+      if (btnResetLens) btnResetLens.style.opacity = state.lensMm === DEFAULT_LENS_MM ? '0.5' : '1';
+    }
 
     function syncPlayPauseIcons() {
       if (iconPause) iconPause.classList.toggle('hidden', !state.isPlaying);
@@ -22330,6 +22430,19 @@ transformed = vec3(
       }
     });
 
+    if (lensSlider) {
+      lensSlider.addEventListener('input', (e) => {
+        setLensMm(parseFloat(e.target.value));
+        syncLensUI();
+      });
+    }
+    if (btnResetLens) {
+      btnResetLens.addEventListener('click', () => {
+        setLensMm(DEFAULT_LENS_MM);
+        syncLensUI();
+      });
+    }
+
     // Event Listener Mode Perbandingan Ukuran (Size Lineup)
     const btnToggleLineup = document.getElementById('btn-toggle-lineup');
     if (btnToggleLineup) {
@@ -22460,9 +22573,9 @@ transformed = vec3(
       cameraTransition.startCamPos.copy(camera.position);
       cameraTransition.startTarget.copy(controls.target);
       if (state.mode === 'helical') {
-        cameraTransition.desiredOffset.set(78 * aspectComp, 36 * aspectComp, 54 * aspectComp);
+        cameraTransition.desiredOffset.set(78 * aspectComp * lensDistScale(), 36 * aspectComp * lensDistScale(), 54 * aspectComp * lensDistScale());
       } else {
-        cameraTransition.desiredOffset.set(0, 62 * aspectComp, 118 * aspectComp);
+        cameraTransition.desiredOffset.set(0, 62 * aspectComp * lensDistScale(), 118 * aspectComp * lensDistScale());
       }
 
       const sunItem = registry.get('sun');
@@ -23018,8 +23131,8 @@ transformed = vec3(
       state.ssaaCapped = ssaaWanted && ssaaScale < 1.92;
       if (typeof syncUltraSsaaToggleUI === 'function') syncUltraSsaaToggleUI();
       const composerDpr = ssaaActive ? ssaaDpr : dpr;
-      // Saat Ultra SSAA aktif (4x full-screen sample + RGSS downsample), matikan MSAA ganda; saat SSAA OFF di Desktop Chromium gunakan 4x MSAA murni (ringan)
-      const desiredMsaa = (renderer.capabilities.isWebGL2 && !isFirefox && !isMobileDesktopSite && !ssaaActive)
+      // Saat Ultra SSAA aktif (4x full-screen sample + RGSS downsample), matikan MSAA ganda; saat SSAA OFF Chromium pakai MSAA murni 4x desktop / 2x mobile termasuk desktop site
+      const desiredMsaa = (renderer.capabilities.isWebGL2 && !isFirefox && !ssaaActive)
         ? Math.min(isMobileDevice ? 2 : 4, maxHwSamples)
         : 0;
 
@@ -24237,6 +24350,10 @@ transformed = vec3(
         scalableGroups[i].scale.setScalar(1.0);
       }
 
+      // Reset lensa kamera ke 28mm (dolly kompensasi biar subjek tetap seukuran)
+      setLensMm(DEFAULT_LENS_MM);
+      syncLensUI();
+
       // Reset sub-kontrol heliks & galaksi
       state.helicalSpeedScale = 1.0;
       helicalSpeedSlider.value = '1.0';
@@ -25438,6 +25555,111 @@ transformed = vec3(
       updateCosmicClockUI(performance.now());
     }
 
+    // Lompat ke Event: tanggal UTC momen puncaknya, leadDays = mulai sedikit
+    // sebelum puncak biar momennya kelihatan datang, daysPerSec = laju sesudah
+    // lompat (null = default 2 hari/dtk). Posisi semua objek disinkronkan ke
+    // tanggal itu pake jalur sync LIVE yang sama, tapi LIVE-nya ga dinyalakan.
+    const EVENT_JUMPS = [
+      { id: 'mars_opposition_2027', targetId: 'mars', ms: Date.UTC(2027, 1, 19, 15, 51), leadDays: 0, daysPerSec: 0.5,
+        nameId: 'Oposisi Mars', nameEn: 'Mars Opposition' },
+      { id: 'eclipse_2027', targetId: 'earth', ms: Date.UTC(2027, 7, 2, 10, 7), leadDays: 2 / 24, daysPerSec: 1 / 24,
+        nameId: 'Gerhana Matahari Total', nameEn: 'Total Solar Eclipse' },
+      { id: 'apophis_2029', targetId: 'apophis', ms: Date.UTC(2029, 3, 13, 21, 46), leadDays: 2 / 24, daysPerSec: 5 / 1440,
+        nameId: 'Apophis Lewat Dekat Bumi', nameEn: 'Apophis Close Flyby' },
+      { id: 'great_conjunction_2040', targetId: 'jupiter', ms: Date.UTC(2040, 9, 31, 11, 54), leadDays: 0, daysPerSec: null,
+        nameId: 'Konjungsi Agung Jupiter-Saturnus', nameEn: 'Jupiter-Saturn Great Conjunction' },
+      { id: 'halley_2061', targetId: 'comet_halley', ms: Date.UTC(2061, 6, 28, 0, 0), leadDays: 20, daysPerSec: null,
+        nameId: 'Perihelion Komet Halley', nameEn: "Halley's Comet Perihelion" },
+    ];
+    const btnEventJump = document.getElementById('btn-event-jump');
+    const eventJumpList = document.getElementById('event-jump-list');
+    const eventJumpChevron = document.getElementById('event-jump-chevron');
+
+    function formatEventDateLabel(ms) {
+      const monthsId = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const d = new Date(ms);
+      const months = state.lang === 'en' ? monthsEn : monthsId;
+      return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    }
+    function formatEventRelative(ms) {
+      const simMs = BASE_EPOCH_MS + state.elapsedEarthYears * 365.25 * 86400000;
+      const diffDays = (ms - simMs) / 86400000;
+      const en = state.lang === 'en';
+      if (diffDays < -1) return en ? 'passed' : 'sudah lewat';
+      if (diffDays < 60) return en ? `in ${Math.max(0, Math.round(diffDays))} d` : `${Math.max(0, Math.round(diffDays))} hari lagi`;
+      if (diffDays < 730) {
+        const mo = Math.round(diffDays / 30.44);
+        return en ? `in ${mo} mo` : `${mo} bln lagi`;
+      }
+      const yr = diffDays / 365.25;
+      const yrTxt = (yr >= 10 ? Math.round(yr).toString() : yr.toFixed(1)).replace('.', en ? '.' : ',');
+      return en ? `in ${yrTxt} yr` : `${yrTxt} thn lagi`;
+    }
+    function buildEventJumpList() {
+      if (!eventJumpList) return;
+      eventJumpList.textContent = '';
+      for (let i = 0; i < EVENT_JUMPS.length; i++) {
+        const ev = EVENT_JUMPS[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'event-jump-btn w-full px-3 py-2 rounded-2xl bg-black/[0.24] border border-white/[0.08] text-left flex items-center justify-between gap-2 cursor-pointer';
+        const left = document.createElement('span');
+        left.className = 'min-w-0';
+        const name = document.createElement('span');
+        name.className = 'block text-[11px] font-semibold text-slate-100 truncate';
+        name.textContent = state.lang === 'en' ? ev.nameEn : ev.nameId;
+        const date = document.createElement('span');
+        date.className = 'block text-[10px] font-mono text-slate-400';
+        date.textContent = formatEventDateLabel(ev.ms);
+        left.appendChild(name);
+        left.appendChild(date);
+        const rel = document.createElement('span');
+        rel.className = 'shrink-0 text-[10px] font-mono aura-ink';
+        rel.textContent = formatEventRelative(ev.ms);
+        btn.appendChild(left);
+        btn.appendChild(rel);
+        btn.addEventListener('click', () => jumpToEvent(ev));
+        eventJumpList.appendChild(btn);
+      }
+    }
+    function setEventJumpListOpen(open) {
+      if (!eventJumpList || !btnEventJump) return;
+      if (open) buildEventJumpList();
+      eventJumpList.classList.toggle('hidden', !open);
+      btnEventJump.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (eventJumpChevron) eventJumpChevron.style.transform = open ? 'rotate(180deg)' : '';
+    }
+    function jumpToEvent(ev) {
+      if (state.autoTour && typeof stopAutoTour === 'function') stopAutoTour();
+      if (state.mode !== 'heliocentric') setSimulationMode('heliocentric');
+      state.isLiveRate = false;
+      liveSyncTransition.active = false;
+      BASE_EPOCH_MS = ev.ms - ev.leadDays * 86400000;
+      syncBaseEpochYearFracs(BASE_EPOCH_MS);
+      syncLivePositionsToRealTime(BASE_EPOCH_MS);
+      finishLiveSyncTransitionInstant(false);
+      // Trio antarbintang posisinya ikut tanggal event, tapi state LIVE-nya
+      // dibersihkan: ruler/koma ga boleh baca target tanggal hari ini
+      interstellarLiveState.active = false;
+      interstellarLiveState.savedLoopPhaseById = {};
+      interstellarLiveState.returnTransition.active = false;
+      interstellarLiveState.returnTransition.items = [];
+      if (ev.daysPerSec !== null) setSimulationDaysPerSec(ev.daysPerSec);
+      else setSimulationTimeScale(0.0, false);
+      selectBody(ev.targetId);
+      setEventJumpListOpen(false);
+      lastClockUiUpdate = 0;
+      updateCosmicClockUI(performance.now());
+      if (typeof requestRenderFrames === 'function') requestRenderFrames(90);
+    }
+    if (btnEventJump) {
+      btnEventJump.addEventListener('click', () => {
+        setEventJumpListOpen(eventJumpList && eventJumpList.classList.contains('hidden'));
+      });
+    }
+    buildEventJumpList();
+
     function applyRateLadderStep(step) {
       if (step.days !== undefined) {
         setSimulationDaysPerSec(step.days);
@@ -26022,7 +26244,7 @@ transformed = vec3(
     controls.addEventListener('end', () => requestRenderFrames(45));
     window.addEventListener('resize', () => requestRenderFrames(10));
     window.addEventListener('pointerdown', () => requestRenderFrames(16), { passive: true });
-    window.addEventListener('wheel', () => requestRenderFrames(36), { passive: true });
+    window.addEventListener('wheel', (e) => { if (!(e.target instanceof Element && e.target.closest('#bottom-dock-panel'))) requestRenderFrames(36); }, { passive: true });
     window.addEventListener('keydown', () => requestRenderFrames(20));
     document.addEventListener('click', () => requestRenderFrames(14), true);
     document.addEventListener('input', () => requestRenderFrames(14), true);
@@ -29566,6 +29788,13 @@ transformed = vec3(
       if (btnPlayPause) btnPlayPause.title = uiStr('playPauseTitle');
       const scaleLbl = document.querySelector('#scale-slider')?.previousElementSibling?.querySelector('span:first-child');
       if (scaleLbl) scaleLbl.textContent = uiStr('bodyScaleLbl');
+      const lensLbl = document.getElementById('lens-label');
+      if (lensLbl) lensLbl.textContent = uiStr('lensLbl');
+      const btnResetLensEl = document.getElementById('btn-reset-lens');
+      if (btnResetLensEl) btnResetLensEl.title = uiStr('resetLensTitle');
+      const eventJumpLblEl = document.getElementById('event-jump-label');
+      if (eventJumpLblEl) eventJumpLblEl.textContent = uiStr('eventJumpLbl');
+      if (typeof buildEventJumpList === 'function') buildEventJumpList();
 
       // Layers Header & 14 Layer Toggles
       const layersHdr = document.querySelector('.layer-toggle[data-layer="planets"]')?.parentElement?.previousElementSibling;
@@ -29874,6 +30103,7 @@ transformed = vec3(
         timeScale: state.timeScale,
         customDaysPerSec: state.customDaysPerSec,
         bodyScale: state.bodyScale,
+        lensMm: state.lensMm,
         selectedId: state.selectedId,
         activeCategory: state.activeCategory,
         isOverview: state.isOverview,
@@ -29937,6 +30167,7 @@ transformed = vec3(
         helicalSpeedScale: [0.2, 4.0],
         helicalTrailWidth: [0.4, 2.5],
         bodyScale: [0.4, 3.0],
+        lensMm: [24, 85],
         timeScale: [-40, 40],
       };
       for (const [key, [lo, hi]] of Object.entries(clamped)) {
@@ -30019,6 +30250,10 @@ transformed = vec3(
         }
         if (scaleValue) scaleValue.textContent = `${state.bodyScale.toFixed(1)}x`;
         for (let i = 0; i < scalableGroups.length; i++) scalableGroups[i].scale.setScalar(state.bodyScale);
+      }
+      if (typeof saved.lensMm === 'number' && Number.isFinite(saved.lensMm)) {
+        setLensMm(saved.lensMm);
+        syncLensUI();
       }
       if (typeof saved.helicalSpeedScale === 'number' && Number.isFinite(saved.helicalSpeedScale)) {
         state.helicalSpeedScale = THREE.MathUtils.clamp(saved.helicalSpeedScale, 0.2, 4.0);
