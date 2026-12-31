@@ -566,7 +566,7 @@
       background: transparent; /* teks polos tanpa bingkai pill: area paint label tinggal glyph + titik */
       border: 1px solid transparent;
       color: rgb(var(--lbl-txt-rgb, 248, 250, 252));
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 5px rgba(0, 0, 0, 0.75); /* outline gelap tipis biar kebaca di atas objek terang */
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); /* outline gelap tipis satu lapis, halo blur 5px dibuang biar raster label ringan di Edge */
       transition: color 0.2s ease, text-shadow 0.2s ease;
       display: flex;
       align-items: center;
@@ -11509,9 +11509,9 @@
       const bgr = Math.round(4 + r * 0.23);
       const bgg = Math.round(6 + g * 0.23);
       const bgb = Math.round(12 + b * 0.23);
-      const tr = Math.round(248 * 0.64 + br * 0.36);
-      const tg = Math.round(250 * 0.64 + bg * 0.36);
-      const tb = Math.round(252 * 0.64 + bb * 0.36);
+      const tr = Math.round(248 * 0.45 + br * 0.55); // teks label 45% putih + 55% warna objek biar lebih solid, dihitung sekali pas label dibuat
+      const tg = Math.round(250 * 0.45 + bg * 0.55);
+      const tb = Math.round(252 * 0.45 + bb * 0.55);
       el.style.setProperty('--lbl-rgb', `${br}, ${bg}, ${bb}`);
       el.style.setProperty('--lbl-bg-rgb', `${bgr}, ${bgg}, ${bgb}`);
       el.style.setProperty('--lbl-txt-rgb', `${tr}, ${tg}, ${tb}`);
@@ -29064,9 +29064,9 @@ transformed = vec3(
           box.hw = c.hw;
           placedCount++;
 
-          if (item._vis !== true) { item.el.style.display = 'flex'; item._vis = true; }
+          const wasHidden = item._vis !== true; if (item._vis !== true) { item.el.style.display = 'flex'; item._vis = true; }
           const opStr = c.op.toFixed(2);
-          if (item._op !== opStr) { item.el.style.opacity = opStr; item._op = opStr; }
+          if ((!fastCamFlight || wasHidden) && item._op !== opStr) { item.el.style.opacity = opStr; item._op = opStr; } // opacity dibekukan selama drag/transisi, label baru tampil tetap dapat opacity awal
           if (!fastCamFlight && item._z !== c.z) { item.el.style.zIndex = String(c.z); item._z = c.z; }
           const rx = Math.round(c.sx * 2) * 0.5;
           const ry = Math.round(c.sy * 2) * 0.5;
@@ -29211,12 +29211,13 @@ transformed = vec3(
             ) {
               if (c.el.style.display !== 'none') c.el.style.display = 'none';
             } else {
+              const wasHidden = c.el.style.display !== 'flex';
               if (c.el.style.display !== 'flex') {
                 c.el.style.display = 'flex';
                 c.el.style.zIndex = '1';
               }
               const constOp = (baseConstOp * occAlpha).toFixed(2);
-              if (c._op !== constOp) { c.el.style.opacity = constOp; c._op = constOp; }
+              if ((!gestureActive || wasHidden) && c._op !== constOp) { c.el.style.opacity = constOp; c._op = constOp; } // sama kayak label solar: opacity beku selama drag
               const rx = Math.round(sx * 2) * 0.5;
               const ry = Math.round(sy * 2) * 0.5;
               if (c._x !== rx || c._y !== ry) {
