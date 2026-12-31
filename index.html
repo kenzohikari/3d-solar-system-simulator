@@ -554,7 +554,7 @@
       left: 0;
       top: 0;
       transform: translate3d(-9999px, -9999px, 0) translate(-50%, -135%);
-      /* Tanpa will-change massal: puluhan label jangan dipaksa jadi layer sendiri-sendiri, compositor Edge/Brave drop pas drag zoom out */
+      will-change: transform; /* label gerak sebagai layer jadi, jangan dicabut: Chrome ikut repaint dan drop */
       pointer-events: auto;
       cursor: pointer;
       padding: 3px 9px;
@@ -563,10 +563,11 @@
       font-weight: 600;
       letter-spacing: 0.02em;
       white-space: nowrap;
-      background: rgba(var(--lbl-bg-rgb, 4, 6, 12), 0.88);
-      border: 1px solid rgba(var(--lbl-rgb, 148, 163, 184), 0.62);
+      background: transparent; /* teks polos tanpa bingkai pill: area paint label tinggal glyph + titik */
+      border: 1px solid transparent;
       color: rgb(var(--lbl-txt-rgb, 248, 250, 252));
-      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 5px rgba(0, 0, 0, 0.75); /* outline gelap tipis biar kebaca di atas objek terang */
+      transition: color 0.2s ease, text-shadow 0.2s ease;
       display: flex;
       align-items: center;
       gap: 5px;
@@ -576,45 +577,45 @@
         pointer-events: none !important;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
-        background: rgba(var(--lbl-bg-rgb, 4, 6, 12), 0.88);
+        background: transparent;
       }
     }
 
     .celestial-label:hover {
-      background: linear-gradient(rgba(var(--lbl-rgb, 64, 156, 255), 0.24), rgba(var(--lbl-rgb, 64, 156, 255), 0.24)), rgba(var(--lbl-bg-rgb, 4, 6, 12), 0.92);
-      border-color: rgba(var(--lbl-rgb, 64, 156, 255), 0.90);
-      box-shadow: 0 0 12px rgba(var(--lbl-rgb, 64, 156, 255), 0.28);
+      background: transparent;
+      border-color: transparent;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 8px rgba(var(--lbl-rgb, 64, 156, 255), 0.85);
       z-index: 9600 !important;
     }
 
     .celestial-label.is-dwarf {
-      border-color: rgba(var(--lbl-rgb, 192, 132, 252), 0.62);
+      border-color: transparent;
     }
 
     .celestial-label.is-moon {
       font-size: 10px;
       font-weight: 500;
       padding: 2px 7px;
-      background: rgba(var(--lbl-bg-rgb, 8, 12, 22), 0.80);
-      border-color: rgba(var(--lbl-rgb, 125, 211, 252), 0.50);
+      background: transparent;
+      border-color: transparent;
     }
 
     .celestial-label.is-trojan {
       font-size: 10.5px;
-      background: rgba(var(--lbl-bg-rgb, 16, 24, 14), 0.84);
-      border-color: rgba(var(--lbl-rgb, 163, 230, 53), 0.58);
+      background: transparent;
+      border-color: transparent;
     }
 
     .celestial-label.is-comet {
       font-size: 10.5px;
-      background: rgba(var(--lbl-bg-rgb, 6, 20, 32), 0.86);
-      border-color: rgba(var(--lbl-rgb, 56, 189, 248), 0.64);
+      background: transparent;
+      border-color: transparent;
     }
 
     .celestial-label.is-spacecraft {
       font-size: 10.5px;
-      background: rgba(var(--lbl-bg-rgb, 18, 14, 6), 0.86);
-      border-color: rgba(var(--lbl-rgb, 251, 191, 36), 0.64);
+      background: transparent;
+      border-color: transparent;
     }
 
     .celestial-label.is-apsis {
@@ -623,29 +624,31 @@
       padding: 2px 7px;
       pointer-events: auto;
       cursor: pointer;
-      background: rgba(6, 11, 23, 0.86);
-      border-color: rgba(251, 191, 36, 0.52);
+      background: transparent;
+      border-color: transparent;
       color: #fef3c7;
       z-index: 22;
     }
     .celestial-label.is-apsis:hover {
-      background: rgba(251, 191, 36, 0.28);
-      border-color: rgba(251, 191, 36, 0.9);
+      background: transparent;
+      border-color: transparent;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 8px rgba(251, 191, 36, 0.85);
       z-index: 9600 !important;
     }
     .celestial-label.is-apsis.is-aphelion {
-      border-color: rgba(56, 189, 248, 0.54);
+      border-color: transparent;
       color: #e0f2fe;
     }
     .celestial-label.is-apsis.is-aphelion:hover {
-      background: rgba(56, 189, 248, 0.28);
-      border-color: rgba(56, 189, 248, 0.92);
+      background: transparent;
+      border-color: transparent;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 8px rgba(56, 189, 248, 0.85);
     }
 
     .celestial-label.is-galaxy {
       font-size: 11px;
-      background: rgba(var(--lbl-bg-rgb, 15, 10, 32), 0.82);
-      border-color: rgba(var(--lbl-rgb, 167, 139, 250), 0.48);
+      background: transparent;
+      border-color: transparent;
     }
 
     .celestial-label.is-constellation {
@@ -656,17 +659,17 @@
       padding: 2.5px 8px;
       pointer-events: auto;
       cursor: pointer;
-      background: rgba(var(--lbl-bg-rgb, 7, 15, 34), 0.64);
-      border: 1px solid rgba(var(--lbl-rgb, 125, 211, 252), 0.42);
+      background: transparent;
+      border: 1px solid transparent;
       color: rgb(var(--lbl-txt-rgb, 186, 230, 253));
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
 
     .celestial-label.is-constellation:hover {
-      background: linear-gradient(rgba(var(--lbl-rgb, 125, 211, 252), 0.22), rgba(var(--lbl-rgb, 125, 211, 252), 0.22)), rgba(var(--lbl-bg-rgb, 7, 15, 34), 0.86);
-      border-color: rgba(var(--lbl-rgb, 125, 211, 252), 0.86);
-      box-shadow: 0 0 12px rgba(var(--lbl-rgb, 125, 211, 252), 0.24);
+      background: transparent;
+      border-color: transparent;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 8px rgba(125, 211, 252, 0.85);
       z-index: 9600 !important;
     }
 
@@ -680,17 +683,17 @@
 
     .celestial-label.is-galaxy-sun {
       font-size: 11.5px;
-      background: linear-gradient(rgba(var(--lbl-rgb, 251, 191, 36), 0.20), rgba(var(--lbl-rgb, 251, 191, 36), 0.20)), rgba(var(--lbl-bg-rgb, 16, 13, 6), 0.90);
-      border-color: rgba(var(--lbl-rgb, 251, 191, 36), 0.84);
+      background: transparent;
+      border-color: transparent;
       color: rgb(var(--lbl-txt-rgb, 254, 243, 199));
-      box-shadow: 0 0 14px rgba(var(--lbl-rgb, 251, 191, 36), 0.30);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 9px rgba(251, 191, 36, 0.75);
     }
 
     .celestial-label.is-selected {
-      border-color: rgba(var(--lbl-rgb, 64, 156, 255), 0.92) !important;
-      background: linear-gradient(rgba(var(--lbl-rgb, 64, 156, 255), 0.24), rgba(var(--lbl-rgb, 64, 156, 255), 0.24)), rgba(var(--lbl-bg-rgb, 6, 11, 23), 0.92) !important;
+      border-color: transparent !important;
+      background: transparent !important;
       color: rgb(var(--lbl-txt-rgb, 230, 241, 255)) !important;
-      box-shadow: 0 0 15px rgba(var(--lbl-rgb, 64, 156, 255), 0.36);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 9px rgba(var(--lbl-rgb, 64, 156, 255), 0.90);
       z-index: 9500 !important;
     }
 
@@ -699,6 +702,7 @@
       height: 6px;
       border-radius: 50%;
       flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.80);
     }
 
     /* HUD transition for Cinematic Mode */
@@ -1635,7 +1639,7 @@
     html.is-touch-mobile .celestial-label {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      background: rgba(5, 6, 9, 0.90);
+      background: transparent;
     }
     html.is-touch-mobile .glass-panel {
       backdrop-filter: none !important;
@@ -1681,7 +1685,7 @@
     html.is-firefox .celestial-label {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-      background: rgba(5, 6, 9, 0.90);
+      background: transparent;
     }
     html.is-firefox .glass-panel,
     html.is-firefox .glass-btn:not(:where(#top-hud-actions > .glass-btn)):not(.is-on):not(.active):not(.is-open):not(.rec-active),
@@ -26507,8 +26511,8 @@ transformed = vec3(
       if (state.selectedId === item.id || reg.data.isSun) return 1.0;
       if (item.isMajorPlanet) {
         return INNER_SOLAR_PLANET_IDS.has(item.id)
-          ? (1.0 - THREE.MathUtils.smoothstep(camSunDist, 620, 780))
-          : 1.0;
+          ? (1.0 - THREE.MathUtils.smoothstep(camSunDist, 520, 700))
+          : (1.0 - 0.25 * THREE.MathUtils.smoothstep(camSunDist, 900, 1400)); // planet luar cuma meredup dikit, tetap buat navigasi
       }
       if (item.isMoon) return 1.0;
       if (item.isSpacecraft) {
@@ -26517,13 +26521,14 @@ transformed = vec3(
           if (state.layers.spacecraftOrbits || state.activeCategory === 'spacecraft') return 1.0;
           return 1.0 - THREE.MathUtils.smoothstep(distToObj, 115, 170);
         }
-        return 1.0;
+        return 1.0 - THREE.MathUtils.smoothstep(distToObj, 300, 520); // wahana ikut fade pas zoom out jauh
       }
-      if (item.isDwarf && (state.layers.tnoOrbits || state.activeCategory === 'dwarf')) return 1.0;
-      if (item.isKuiperObj && (state.layers.tnoOrbits || state.layers.asteroidOrbits || state.activeCategory === 'tno')) return 1.0;
-      if ((item.isAsteroid || item.isTrojan) && (state.layers.asteroidOrbits || state.activeCategory === 'tno')) return 1.0;
-      if (item.isComet && (state.layers.cometOrbits || state.activeCategory === 'tno')) return 1.0;
-      if (item.isInterstellar && (state.layers.cometOrbits || state.activeCategory === 'interstellar')) return 1.0;
+      // Label minor tetap auto fade pas zoom out walau layer orbit/kategorinya nyala, biar DOM yang tampil menyusut
+      if (item.isDwarf && (state.layers.tnoOrbits || state.activeCategory === 'dwarf')) return 1.0 - THREE.MathUtils.smoothstep(distToObj, 260, 420);
+      if (item.isKuiperObj && (state.layers.tnoOrbits || state.layers.asteroidOrbits || state.activeCategory === 'tno')) return 1.0 - THREE.MathUtils.smoothstep(distToObj, 240, 380);
+      if ((item.isAsteroid || item.isTrojan) && (state.layers.asteroidOrbits || state.activeCategory === 'tno')) return 1.0 - THREE.MathUtils.smoothstep(distToObj, 240, 380);
+      if (item.isComet && (state.layers.cometOrbits || state.activeCategory === 'tno')) return 1.0 - THREE.MathUtils.smoothstep(distToObj, 240, 380);
+      if (item.isInterstellar && (state.layers.cometOrbits || state.activeCategory === 'interstellar')) return 1.0 - THREE.MathUtils.smoothstep(distToObj, 240, 380);
       if (item.isTrojan) return 1.0 - THREE.MathUtils.smoothstep(distToObj, 150, 210);
       if (INNER_BELT_COMET_IDS.has(item.id)) return 1.0 - THREE.MathUtils.smoothstep(distToObj, 175, 245);
       if (OUTER_DWARF_TNO_IDS.has(item.id) || item.isDwarf || item.isAsteroid || item.isKuiperObj || item.isComet || item.isInterstellar) {
