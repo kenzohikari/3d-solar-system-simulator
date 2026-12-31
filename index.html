@@ -554,7 +554,7 @@
       left: 0;
       top: 0;
       transform: translate3d(-9999px, -9999px, 0) translate(-50%, -135%);
-      will-change: transform;
+      /* Tanpa will-change massal: puluhan label jangan dipaksa jadi layer sendiri-sendiri, compositor Edge/Brave drop pas drag zoom out */
       pointer-events: auto;
       cursor: pointer;
       padding: 3px 9px;
@@ -22919,6 +22919,9 @@ transformed = vec3(
     // =========================================================================
     let recordFps = 60;
     let recordAspect = 'full'; // 'full' | '16:9' | '9:16'
+    let photoCaptureDprOverride = 0; // Foto mobile mode Layar: DPR dinaikkan sesaat 1 frame biar PNG ga kena cap live 1,5x/1,25MP
+    const PHOTO_MOBILE_MAX_PIXELS = 2400000;
+    const PHOTO_MOBILE_MAX_SIDE = 2560;
     let recordLockedStep = false; // Anti-Drop (Locked-Step WebCodecs): tiap 1 frame render memajukan simulasi tepat 1/recordFps detik
     let recordShowOrbits = false; // Opsi A: ikut tampilkan garis orbit yang sedang aktif di lapisan saat merekam video
     let recordShowAsteroids = false; // Ikut tampilkan sabuk asteroid, Trojan L4/L5 & Kuiper yang sedang aktif di lapisan saat merekam video
@@ -23140,7 +23143,7 @@ transformed = vec3(
         renderH = vh;
         cssW = vw;
         cssH = vh;
-        dpr = getSafeDpr(renderW, renderH);
+        dpr = photoCaptureDprOverride > 0 ? photoCaptureDprOverride : getSafeDpr(renderW, renderH);
         renderer.domElement.classList.remove('framed-canvas');
       }
 
@@ -24200,16 +24203,55 @@ transformed = vec3(
         return;
       }
       isCapturingPhoto = true;
+      let boosted = false;
+      const restorePhotoViewport = () => {
+        if (!boosted) return;
+        boosted = false;
+        photoCaptureDprOverride = 0;
+        try { updateViewportSize(); } catch (restoreErr) { console.error('Gagal balikin resolusi live sesudah foto', restoreErr); }
+      };
       try {
-        // Render sinkron 1 frame agar backbuffer WebGL terisi penuh meski simulasi sedang dijeda / IDLE
-        composer.render();
-        const aspectTag = recordAspect === '16:9' ? '16x9-1080p' : recordAspect === '9:16' ? '9x16-reels-1080p' : 'screen';
+        // Mobile mode Layar live dibatasi DPR 1,5x + 1,25MP demi FPS, jadi PNG-nya burem.
+        // Pas motret aja render 1 frame di DPR fisik (diklem 2,4MP/sisi 2560, framing/aspek tetap),
+        // salin ke canvas 2D, lalu langsung balik ke resolusi live sebelum encode PNG async.
+        // Mode aspek 16:9/9:16 udah 1080p dan pas recording canvas ga boleh di-resize, dua-duanya ga di-boost.
+        if (isMobileDevice && recordAspect === 'full' && !isRecordingBusy()) {
+          const vw = container.clientWidth || window.innerWidth;
+          const vh = container.clientHeight || window.innerHeight;
+          const currentDpr = getSafeDpr(vw, vh);
+          const targetDpr = Math.min(
+            window.devicePixelRatio || 1,
+            3,
+            Math.sqrt(PHOTO_MOBILE_MAX_PIXELS / Math.max(1, vw * vh)),
+            PHOTO_MOBILE_MAX_SIDE / Math.max(1, vw, vh)
+          );
+          if (targetDpr > currentDpr * 1.08) {
+            photoCaptureDprOverride = targetDpr;
+            boosted = true;
+            updateViewportSize(); // sekalian render sinkron 1 frame hi-res di ekor updateViewportSize
+          }
+        }
+        // Kalau boosted, frame hi-res udah dirender updateViewportSize; render ulang cuma nambah jeda.
+        if (!boosted || !beltsInitialized) composer.render();
+        const aspectTag = recordAspect === '16:9' ? '16x9-1080p' : recordAspect === '9:16' ? '9x16-reels-1080p' : boosted ? 'screen-hires' : 'screen';
         const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
         const filename = `${getRecordingSubjectSlug()}-${aspectTag}-${stamp}.png`;
         const canvas = renderer.domElement;
+        let captureSource = canvas;
 
-        if (typeof canvas.toBlob === 'function') {
-          canvas.toBlob((blob) => {
+        if (boosted) {
+          const copy = document.createElement('canvas');
+          copy.width = canvas.width;
+          copy.height = canvas.height;
+          const copyCtx = copy.getContext('2d');
+          if (!copyCtx) throw new Error('Canvas 2D foto hi-res ga tersedia');
+          copyCtx.drawImage(canvas, 0, 0);
+          captureSource = copy;
+          restorePhotoViewport();
+        }
+
+        if (typeof captureSource.toBlob === 'function') {
+          captureSource.toBlob((blob) => {
             isCapturingPhoto = false;
             if (!blob) {
               alert(uiStr('photoFailed'));
@@ -24221,12 +24263,13 @@ transformed = vec3(
             setTimeout(() => URL.revokeObjectURL(url), 4000);
           }, 'image/png');
         } else {
-          const dataUrl = canvas.toDataURL('image/png');
+          const dataUrl = captureSource.toDataURL('image/png');
           isCapturingPhoto = false;
           downloadPhotoBlobOrUrl(dataUrl, filename);
           triggerPhotoShutterFlash();
         }
       } catch (err) {
+        restorePhotoViewport();
         isCapturingPhoto = false;
         console.error('Gagal mengambil foto kanvas 3D', err);
         alert(uiStr('photoFailed'));
@@ -28703,7 +28746,7 @@ transformed = vec3(
       if (!hideLabelsForTransition && state.layers.labels && state.lineupMode) {
         const halfW = canvasRect.width * 0.5;
         const halfH = canvasRect.height * 0.5;
-        const fastLineupFlight = cameraTransition.active; const selectedLabelSafeBottomY = canvasRect.top + canvasRect.height - (canvasRect.width >= 640 ? 164 : 196); // Safe area label terpilih di atas dock lineup
+        const fastLineupFlight = cameraTransition.active || gestureActive; // z-index label dibekukan selama drag, urutan tumpuk ga kerasa beda pas geser const selectedLabelSafeBottomY = canvasRect.top + canvasRect.height - (canvasRect.width >= 640 ? 164 : 196); // Safe area label terpilih di atas dock lineup
         // Zero-allocation screen-space label culling + single-pass projection cache (1x getWorldPos per entry)
         const occupiedXs = lineupState._occupiedXs;
         const shownSet = lineupState._shownSet;
@@ -28797,7 +28840,7 @@ transformed = vec3(
           } else {
             if (g.el.style.display !== 'flex') g.el.style.display = 'flex';
             if (g._op !== galOpStr) { g.el.style.opacity = galOpStr; g._op = galOpStr; }
-            if (g._z !== gZ) { g.el.style.zIndex = String(gZ); g._z = gZ; }
+            if (!gestureActive && g._z !== gZ) { g.el.style.zIndex = String(gZ); g._z = gZ; }
             const rx = Math.round(screenX * 2) * 0.5;
             const ry = Math.round(screenY * 2) * 0.5;
             if (g._x !== rx || g._y !== ry) {
@@ -28811,7 +28854,7 @@ transformed = vec3(
         const halfW = canvasRect.width * 0.5;
         const halfH = canvasRect.height * 0.5;
         const solarLabelFade = THREE.MathUtils.smoothstep(1.0 - currentGalAlpha, 0.35, 0.95);
-        const fastCamFlight = cameraTransition.active;
+        const fastCamFlight = cameraTransition.active || gestureActive; // sama kayak lineup: z-index label dibekukan selama drag kamera
         const camSunDist = camera.position.distanceTo(globalSunPosUniform.value);
         // Cache posisi planet induk 1x per frame agar 39 label satelit tidak memanggil getWorldPos/updateWorldMatrix berulang kali
         _labelParentPosCache.clear();
@@ -29054,7 +29097,7 @@ transformed = vec3(
             if (el.style.display !== 'flex') el.style.display = 'flex';
             const opStr = ((0.42 + 0.58 * proxAlpha) * occAlpha).toFixed(2);
             if (cache.op !== opStr) { el.style.opacity = opStr; cache.op = opStr; }
-            if (cache.z !== aZ) { el.style.zIndex = String(aZ); cache.z = aZ; }
+            if (!gestureActive && cache.z !== aZ) { el.style.zIndex = String(aZ); cache.z = aZ; }
             const rx = Math.round(sx * 2) * 0.5;
             const ry = Math.round(sy * 2) * 0.5;
             if (cache.x !== rx || cache.y !== ry) {
@@ -29110,7 +29153,7 @@ transformed = vec3(
                 if (plutoBaryLabelEl.style.display !== 'flex') plutoBaryLabelEl.style.display = 'flex';
                 const bOpStr = (0.92 * occAlpha).toFixed(2);
                 if (_baryLblCache.op !== bOpStr) { plutoBaryLabelEl.style.opacity = bOpStr; _baryLblCache.op = bOpStr; }
-                if (_baryLblCache.z !== bZ) { plutoBaryLabelEl.style.zIndex = String(bZ); _baryLblCache.z = bZ; }
+                if (!gestureActive && _baryLblCache.z !== bZ) { plutoBaryLabelEl.style.zIndex = String(bZ); _baryLblCache.z = bZ; }
                 const rx = Math.round(sx * 2) * 0.5;
                 const ry = Math.round(sy * 2) * 0.5;
                 if (_baryLblCache.x !== rx || _baryLblCache.y !== ry) {
