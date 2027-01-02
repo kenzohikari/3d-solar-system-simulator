@@ -21,6 +21,8 @@ An interactive WebGL (**Three.js**) astronomy simulation that visualizes Kepleri
 
 🔗 [**Live Demo**](https://3d-solar-system-simulator.vercel.app/)
 
+❤️ **Support:** [Saweria (Indonesia)](https://saweria.co/ghifadhil) · [Ko-fi (International)](https://ko-fi.com/ghifadhil)
+
 > [!TIP]
 > Select any planet or spacecraft and press **`6`** (or click **Atmosphere**) to view the horizon curvature and atmospheric glow from low orbit, press **`U`** to open the **Size Lineup** comparison mode, double-click/double-tap on any body or deep space for smart zoom, or press **`H`** to enter HUD-free **Cinematic Mode**.
 

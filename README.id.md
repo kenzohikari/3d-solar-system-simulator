@@ -21,6 +21,8 @@ Simulasi astronomi WebGL interaktif (**Three.js**) yang memvisualkan mekanika or
 
 🔗 [**Demo Langsung**](https://3d-solar-system-simulator.vercel.app/)
 
+❤️ **Dukung:** [Saweria (Indonesia)](https://saweria.co/ghifadhil) · [Ko-fi (Internasional)](https://ko-fi.com/ghifadhil)
+
 > [!TIP]
 > Pilih planet atau wahana apa pun lalu tekan **`6`** (atau klik **Atmosfer**) buat melihat kelengkungan horizon dan pijar atmosfer dari orbit rendah, tekan **`U`** buat membuka mode perbandingan **Size Lineup**, klik dua kali / ketuk dua kali benda apa pun atau ruang kosong buat zoom pintar, atau tekan **`H`** buat masuk **Mode Sinematik** tanpa HUD.
 
